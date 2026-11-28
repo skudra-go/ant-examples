@@ -1,13 +1,10 @@
 # docker compose up --build runs the whole example: PostgreSQL, then migrations,
 # then a demo tenant, then the API on http://localhost:8082, with two outbox workers
 # sharing the queue.
-#
-# ant is unpublished for now, so the build context is the folder holding both the
-# ant and ant-examples checkouts. Once ant is tagged, it can be this folder.
+
 x-app: &app
   build:
-    context: ../../..
-    dockerfile: ant-examples/examples/ledger/Dockerfile
+    context: .
   environment: &env
     DATABASE_URL: postgres://ledger:ledger@db:5432/ledger?sslmode=disable
     API_TOKEN: dev-token

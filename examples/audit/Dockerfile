@@ -1,11 +1,11 @@
-# Built from the folder holding the ant and ant-examples checkouts, because the
-# go.mod replaces ant with a local copy. Once ant is tagged, drop the replace and
-# the first COPY, and build from this folder.
+# Built from this folder. go.mod requires an ant release, which the build downloads
+# from the module proxy, so nothing else needs to be checked out.
 FROM golang:1.27-alpine AS build
 WORKDIR /src
-COPY ant ./ant
-COPY ant-examples/examples/audit ./ant-examples/examples/audit
-WORKDIR /src/ant-examples/examples/audit
+# The modules first, so a code change doesn't download them again.
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
 RUN for command in server migrate loadgen; do CGO_ENABLED=0 go build -trimpath -o /out/$command ./cmd/$command; done
 
 # The binaries embed the migrations, so the image holds nothing else.
