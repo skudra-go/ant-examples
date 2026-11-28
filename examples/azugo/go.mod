@@ -5,8 +5,9 @@ go 1.27.3
 require (
 	azugo.io/azugo v0.51.1
 	azugo.io/core v0.51.0
+	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.13.0
-	github.com/skudra-go/ant v0.5.1
+	github.com/skudra-go/ant v0.6.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/viper v1.21.0
 	github.com/subosito/gotenv v1.6.0

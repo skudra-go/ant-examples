@@ -1,37 +1,40 @@
 package router
 
 import (
-	"errors"
+	"net/http"
 
 	"azugo.io/azugo"
 
-	"github.com/skudra-go/ant"
-	"github.com/skudra-go/ant-examples/playground/models"
+	"github.com/skudra-go/ant-examples/playground/services"
 )
 
-const ErrUserExists = "user already exists"
-
+// GetUsers answers GET /users?page=1&size=20 with an ant.Page, which encodes as
+// {"items":[...],"total":n,"number":1,"size":20}.
 func (r *router) GetUsers(ctx *azugo.Context) {
-	users, err := r.Services().Users.GetUsers(ctx)
+	number, size, ok := paging(ctx)
+	if !ok {
+		return
+	}
+
+	page, err := r.Services().Users.ListUsers(ctx, number, size)
 	if err != nil {
-		ctx.Error(err)
+		fail(ctx, err)
 
 		return
 	}
 
-	ctx.JSON(users)
+	ctx.JSON(page)
 }
 
 func (r *router) GetUser(ctx *azugo.Context) {
-	user, err := r.Services().Users.GetUserByID(ctx, ctx.Params.String("id"))
-	if errors.Is(err, ant.ErrNotFound) {
-		ctx.NotFound()
-
+	id, ok := pathID(ctx, "id")
+	if !ok {
 		return
 	}
 
+	user, err := r.Services().Users.GetUserByID(ctx, id)
 	if err != nil {
-		ctx.Error(err)
+		fail(ctx, err)
 
 		return
 	}
@@ -39,26 +42,51 @@ func (r *router) GetUser(ctx *azugo.Context) {
 	ctx.JSON(user)
 }
 
+// CreateUser answers POST /users with 201, 422 naming every invalid field, or
+// 409 for an email that is taken.
 func (r *router) CreateUser(ctx *azugo.Context) {
-	user := &models.User{}
-	if err := ctx.Body.JSON(user); err != nil {
-		ctx.Error(err)
+	var in services.NewUser
+	if err := ctx.Body.JSON(&in); err != nil {
+		badRequest(ctx, "invalid JSON")
 
 		return
 	}
 
-	if err := r.Services().Users.CreateUser(ctx, user); err != nil {
-		if err.Error() == ErrUserExists {
-			ctx.StatusCode(409)
-			ctx.JSON(map[string]string{"error": ErrUserExists})
-
-			return
-		}
-
-		ctx.Error(err)
+	user, err := r.Services().Users.CreateUser(ctx, in)
+	if err != nil {
+		fail(ctx, err)
 
 		return
 	}
 
-	ctx.JSON(user)
+	reply(ctx, http.StatusCreated, user)
+}
+
+// paging reads ?page= and ?size=, from 1 and 20 by default, with at most 100 a page.
+func paging(ctx *azugo.Context) (int, int, bool) {
+	number, err := ctx.Query.IntOptional("page")
+	if err != nil {
+		badRequest(ctx, "page is not a number")
+
+		return 0, 0, false
+	}
+
+	size, err := ctx.Query.IntOptional("size")
+	if err != nil {
+		badRequest(ctx, "size is not a number")
+
+		return 0, 0, false
+	}
+
+	n, s := 1, 20
+
+	if number != nil && *number > 0 {
+		n = *number
+	}
+
+	if size != nil && *size > 0 {
+		s = min(*size, 100)
+	}
+
+	return n, s, true
 }

@@ -6,11 +6,15 @@ import (
 )
 
 type Services struct {
-	Users *services.UserService
+	Users    *services.UserService
+	Projects *services.ProjectService
+	Tasks    *services.TaskService
 }
 
 func newServices(db *models.DB) *Services {
 	return &Services{
-		Users: services.NewUserService(db),
+		Users:    services.NewUserService(db),
+		Projects: services.NewProjectService(db),
+		Tasks:    services.NewTaskService(db),
 	}
 }
