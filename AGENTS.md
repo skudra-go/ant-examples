@@ -6,15 +6,19 @@ Guide for coding agents, and for people, working on ant-examples: runnable proje
 
 | Example | ant | Needs |
 |---|---|---|
-| `examples/hello` | a release, from the module proxy | Go |
-| `examples/pagila` | a release, from the module proxy | PostgreSQL with the Pagila database (`make db`) |
-| `examples/azugo` | a release, from the module proxy | PostgreSQL; `TEST_DATABASE_URL` for its tests |
-| `examples/blog`, `examples/audit`, `examples/ledger` | `replace github.com/skudra-go/ant => ../../../ant`, an ant checkout next to this repository | Docker |
-| `examples/listmonk` | the same `replace` | PostgreSQL with listmonk's schema (`make install`), and `make upstream` for its SQL |
+Every example requires an ant release from the module proxy, with no `replace`, so it shows what users get.
 
-- An example on a release shows what users get. Move it to a newer release only once its code builds against it, and run `go mod tidy` in it.
-- An example on the `replace` builds against whatever the ant checkout holds, so a breaking change in ant's `main` breaks it at once. After such a change lands, update the example in the same week, or say in its README which ant it needs.
-- Docker builds use the folder holding both repositories as their context (`context: ../../..` in `docker-compose.yml`). `go build` refuses a `go.mod` or `go.sum` that needs updating, so a dependency change in ant needs `go mod tidy` in each example that replaces it.
+| Example | Needs |
+|---|---|
+| `examples/hello` | Go |
+| `examples/blog`, `examples/audit`, `examples/ledger` | Docker |
+| `examples/pagila` | PostgreSQL with the Pagila database (`make db`) |
+| `examples/listmonk` | PostgreSQL with listmonk's schema (`make install`), and `make upstream` for its SQL |
+| `examples/azugo` | PostgreSQL; `TEST_DATABASE_URL` for its tests |
+
+- Move an example to a newer release only once its code builds against it, and run `go mod tidy` in it.
+- To work against an unreleased ant, use a git-ignored `go.work` at the root (`go work init ./examples/<name> ../ant`), never a `replace` in `go.mod`. Delete it before you finish.
+- Docker builds use the example's own folder as their context and download ant from the module proxy. `Dockerfile.dockerignore` leaves out a local `go.work`.
 
 ## Checks
 
