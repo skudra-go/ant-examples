@@ -1,14 +1,218 @@
 {
   "format": 1,
   "dialect": "postgres",
-  "latest": "0001_initial",
+  "latest": "0002_projects_and_tasks",
   "tables": [
+    {
+      "name": "memberships",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "project_id",
+          "type": "uuid"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid"
+        },
+        {
+          "name": "role",
+          "type": "text",
+          "default": "'member'"
+        }
+      ],
+      "primaryKey": {
+        "name": "memberships_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "indexes": [
+        {
+          "name": "memberships_project_id_user_id_idx",
+          "parts": [
+            {
+              "column": "project_id"
+            },
+            {
+              "column": "user_id"
+            }
+          ],
+          "unique": true
+        },
+        {
+          "name": "memberships_user_id_idx",
+          "parts": [
+            {
+              "column": "user_id"
+            }
+          ]
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "memberships_project_id_fkey",
+          "columns": [
+            "project_id"
+          ],
+          "refTable": "projects",
+          "refColumns": [
+            "id"
+          ]
+        },
+        {
+          "name": "memberships_user_id_fkey",
+          "columns": [
+            "user_id"
+          ],
+          "refTable": "users",
+          "refColumns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "projects",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "owner_id",
+          "type": "uuid"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ],
+      "primaryKey": {
+        "name": "projects_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "indexes": [
+        {
+          "name": "projects_owner_id_idx",
+          "parts": [
+            {
+              "column": "owner_id"
+            }
+          ]
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "projects_owner_id_fkey",
+          "columns": [
+            "owner_id"
+          ],
+          "refTable": "users",
+          "refColumns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tasks",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "project_id",
+          "type": "uuid"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": "'open'"
+        },
+        {
+          "name": "due_at",
+          "type": "timestamptz",
+          "nullable": true
+        },
+        {
+          "name": "version",
+          "type": "bigint"
+        }
+      ],
+      "primaryKey": {
+        "name": "tasks_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "indexes": [
+        {
+          "name": "tasks_project_id_due_at_idx",
+          "parts": [
+            {
+              "column": "project_id"
+            },
+            {
+              "column": "due_at"
+            }
+          ]
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "tasks_project_id_fkey",
+          "columns": [
+            "project_id"
+          ],
+          "refTable": "projects",
+          "refColumns": [
+            "id"
+          ]
+        }
+      ]
+    },
     {
       "name": "users",
       "columns": [
         {
           "name": "id",
-          "type": "text"
+          "type": "uuid"
         },
         {
           "name": "created_at",

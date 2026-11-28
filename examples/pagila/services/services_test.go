@@ -400,13 +400,15 @@ func TestReturnRental(t *testing.T) {
 	}
 }
 
-// TestTriggerColumnsGoStale shows why ReturnRental reloads: after SaveChanges the
-// tracked film keeps ant's last_update and the old fulltext, which the triggers
-// replaced in the row.
-func TestTriggerColumnsGoStale(t *testing.T) {
+// TestTriggerColumnsAfterSave shows what a save reads back of the columns
+// triggers set. An UPDATE reads back readonly columns, so the tracked film has
+// the fulltext the trigger made. last_update is a column ant writes, so the
+// tracked film keeps ant's time, which the last_updated trigger replaced: that is
+// why ReturnRental reloads.
+func TestTriggerColumnsAfterSave(t *testing.T) {
 	db := anttest.Isolate(t, shared)
 	ctx := t.Context()
-	session := ant.Session(db, ant.WithTracking(true))
+	session := ant.Session(db)
 
 	film, err := session.Films.Find(ctx, int32(1))
 	if err != nil {
@@ -427,9 +429,21 @@ func TestTriggerColumnsGoStale(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if film.Fulltext == *stored {
+	if film.Fulltext != *stored || !strings.Contains(film.Fulltext, "'zebra'") {
+		t.Fatalf("tracked fulltext %q, stored %q", film.Fulltext, *stored)
+	}
+
+	updated, err := ant.Raw[time.Time](
+		db,
+		`SELECT last_update FROM film WHERE film_id = 1`,
+	).First(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if film.UpdatedAt.Equal(*updated) {
 		t.Fatal(
-			"the tracked fulltext is fresh: ant now reads trigger columns back, update the README",
+			"the tracked last_update is fresh: ant now reads it back, update the README and ReturnRental",
 		)
 	}
 
@@ -437,8 +451,44 @@ func TestTriggerColumnsGoStale(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if film.Fulltext != *stored || !strings.Contains(film.Fulltext, "'zebra'") {
-		t.Fatalf("after Reload: %q, stored %q", film.Fulltext, *stored)
+	if !film.UpdatedAt.Equal(*updated) {
+		t.Fatalf("after Reload: %v, stored %v", film.UpdatedAt, *updated)
+	}
+}
+
+// TestPaymentMonths shows that Pagila's own months count as months: List finds
+// them by their bounds, and Ensure makes only the month after them.
+func TestPaymentMonths(t *testing.T) {
+	ctx := t.Context()
+
+	months, err := services.PaymentMonths(ctx, shared)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(months) != 7 || months[0].Name != "payment_p2022_01" ||
+		!months[0].Month.Equal(time.Date(2022, 1, 1, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("months: %+v", months)
+	}
+
+	t.Cleanup(func() {
+		if _, err := plain.Exec(`DROP TABLE IF EXISTS payment_2022_08`); err != nil {
+			t.Error(err)
+		}
+	})
+
+	created, err := services.EnsurePaymentMonths(
+		ctx,
+		shared,
+		time.Date(2022, 7, 15, 0, 0, 0, 0, time.UTC),
+		1,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !slices.Equal(created, []string{"payment_2022_08"}) {
+		t.Fatalf("created %v, want only payment_2022_08", created)
 	}
 }
 

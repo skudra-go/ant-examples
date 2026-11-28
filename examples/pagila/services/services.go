@@ -41,7 +41,7 @@ var CustomerTotals = ant.Fields[CustomerTotal]()
 
 // TopCustomers ranks customers by what they paid.
 func TopCustomers(ctx context.Context, db *models.AppDB, n int) ([]CustomerTotal, error) {
-	total := ant.SQL[decimal.Decimal]("sum(?)", ant.Col(&models.Payments.Amount))
+	total := ant.Sum(&models.Payments.Amount)
 
 	grouped := ant.Then(
 		ant.Then(
@@ -79,7 +79,7 @@ func RevenueByStoreMonth(ctx context.Context, db *models.AppDB) ([]StoreMonth, e
 		ant.Col(&models.Payments.PaymentDate),
 	)
 
-	revenue := ant.SQL[decimal.Decimal]("sum(?)", ant.Col(&models.Payments.Amount))
+	revenue := ant.Sum(&models.Payments.Amount)
 
 	grouped := ant.Then(
 		db.Payments.Join(&models.Payments.Staff).GroupByExpr(month),
@@ -238,9 +238,9 @@ func FilmPage(
 
 // ReturnRental marks a rental returned through change tracking.
 //
-// The last_updated trigger overwrites the last_update ant writes, and ant reads
-// nothing back after an UPDATE, so the tracked copy is reloaded to show what the
-// row really holds.
+// The last_updated trigger overwrites the last_update ant writes, and an UPDATE
+// reads back only readonly columns, so the tracked copy is reloaded to show what
+// the row really holds.
 func ReturnRental(
 	ctx context.Context,
 	db *models.AppDB,
@@ -270,4 +270,33 @@ func ReturnRental(
 // TakePayment records a payment in the partitioned payment table.
 func TakePayment(ctx context.Context, db *models.AppDB, p *models.Payment) error {
 	return db.Payments.Insert(ctx, p)
+}
+
+// PaymentMonths lists the months of the partitioned payment table. Pagila made
+// them as payment_p2022_01 and on, before ant looked after the table, and they
+// are found by their bounds, not their names.
+func PaymentMonths(ctx context.Context, db *models.AppDB) ([]postgres.Partition, error) {
+	months, err := postgres.MonthlyPartitions[models.Payment](db)
+	if err != nil {
+		return nil, err
+	}
+
+	return months.List(ctx)
+}
+
+// EnsurePaymentMonths creates the partitions for the month holding from and the
+// months after it, and returns the ones it created. A month Pagila already made,
+// under its own name, is not made again.
+func EnsurePaymentMonths(
+	ctx context.Context,
+	db *models.AppDB,
+	from time.Time,
+	monthsAhead int,
+) ([]string, error) {
+	months, err := postgres.MonthlyPartitions[models.Payment](db)
+	if err != nil {
+		return nil, err
+	}
+
+	return months.Ensure(ctx, from, monthsAhead)
 }

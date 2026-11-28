@@ -38,9 +38,11 @@ type Event struct {
 	Summary      string                   `json:"summary"`
 	Metadata     ant.JSON[map[string]any] `json:"metadata"`
 
-	// Search is kept by the database, for full-text queries. It is never read or
-	// written from Go.
-	Search string `json:"-" ant:"writeonly"`
+	// Search is kept by the database, for full-text queries. A generated column is
+	// read-only, so ant never writes it. ant does read it back with each event,
+	// since it refuses writeonly on a generated column: that would be a field
+	// neither written nor read. It stays out of the JSON.
+	Search string `json:"-"`
 
 	// PersonCount has no column. Queries fill it with ant.CountRelated.
 	PersonCount int64 `json:"personCount" ant:"computed"`

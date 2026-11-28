@@ -21,6 +21,7 @@ adults, err := db.Users.
 | [ledger](examples/ledger/) | Double-entry bookkeeping for several tenants: transfers that are safe to retry, balances the database enforces, an outbox for reliable events, encrypted fields, and concurrency tests | Docker |
 | [pagila](examples/pagila/) | ant adopted on an existing database, the Pagila DVD rental sample: hand-written models checked by `drift`, `adopt` and `baseline`, the first migration after them, and the classic Sakila queries checked against plain SQL | PostgreSQL |
 | [listmonk](examples/listmonk/) | A slice of a real application's data layer ported to ant: listmonk's subscribers, lists, campaigns, bounces and settings, on the schema and data its own installer makes, with each query checked against listmonk's SQL | PostgreSQL, Docker |
+| [azugo](examples/azugo/) | A web service on the azugo framework as a base configuration, and a playground of business logic: a UUID key on every model from one struct, validation errors as a 422, a cursor over a nullable column, optimistic concurrency, bulk inserts with a conflict clause, each with what ant allows, refuses and costs | PostgreSQL |
 
 ## Run one
 

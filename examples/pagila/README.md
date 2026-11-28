@@ -56,14 +56,14 @@ Customer 1: MARY SMITH, 1913 Hanoi Way, Sasebo, Japan
    Without `--no-owner`, the baseline carries `ALTER ... OWNER TO` for the role that ran `pg_dump`, and a new database created by any other role fails on it.
 4. Change the models and run `diff`. `0002` holds only the new `imdb_id` column, its partial unique index, and the `film_review` table with its foreign keys to `film` and `customer`.
 
-Give `baseline` the version. With no version, ant v0.3.2 records every migration as applied, so a database adopted after `0002` was written would skip it without a word, and only `drift` would notice. Later versions of ant refuse when more than one migration is left to record.
+Give `baseline` the version. With no version, ant refuses when more than one migration is left to record. Before v0.4.0 it recorded them all as applied, so a database adopted after `0002` was written skipped it without a word, and only `drift` noticed.
 
 ## The queries
 
 | Question | ant |
 | --- | --- |
 | Films in a category, with their actors | `Has` through `film_category`, `Include` through `film_actor` |
-| Top customers by spending | `Join`, `GroupBy` with `Then`, `Project`, `sum` through `ant.SQL` |
+| Top customers by spending | `Join`, `GroupBy` with `Then`, `Project`, `ant.Sum` of a `decimal.Decimal` |
 | Revenue per store and month | `GroupByExpr` on `date_trunc`, over the partitioned table |
 | Overdue rentals | Two joins, an `ant.SQL` due date in `Where` and `Order` |
 | Copies in stock | `ant.Func` calling `inventory_in_stock()` in `Where` |
@@ -74,19 +74,18 @@ Give `baseline` the version. With no version, ant v0.3.2 records every migration
 | Paging films | `Page` |
 | Returning a rental | `Find`, change, `SaveChanges`, `Reload` |
 | Taking a payment | `Insert` into the partitioned table, key read back from the sequence |
+| Listing and adding payment months | `postgres.MonthlyPartitions`, which finds Pagila's own months by their bounds |
 | Deleting a language in use | `ant.IsForeignKeyViolation` |
 
 ## Limits found
 
 These are what didn't fit, and what the example does instead.
 
-- **Columns that triggers set go stale.** ant reads nothing back after an `UPDATE`. After `SaveChanges`, the tracked film keeps the `last_update` ant wrote, which the trigger replaced, and the old `fulltext`. `ReturnRental` calls `Reload`. For the same reason `last_update` can't be a concurrency token: the second save of an untouched row reports a conflict.
+- **A column that a trigger sets and ant writes goes stale.** An `UPDATE` reads back `readonly` columns, so after `SaveChanges` the tracked film has the `fulltext` its trigger made. `last_update` is a column ant writes, though: the tracked film keeps the time ant wrote, which the `last_updated` trigger replaced. `ReturnRental` calls `Reload`. For the same reason `last_update` can't be a concurrency token: the second save of an untouched row reports a conflict.
 - **`boolean DEFAULT true` turns `false` into `true`.** `drift` wants a default on `customer.activebool`, and a default makes a zero value mean "use it", so an inactive customer would be inserted active. Here the field keeps the tag, because Pagila never inserts inactive customers. To allow it, make the field `*bool` with `.NotNull()`.
 - **`postgres.Match` can't search a `tsvector` column.** It wraps the column in `to_tsvector`, which takes text. The search uses `ant.SQLCond` with `@@`.
-- **Money is `decimal.Decimal`, so typed aggregates are out.** `Sum`, `SumOf`, and `Avg` take only Go numbers, so sums go through `ant.SQL[decimal.Decimal]("sum(?)", ...)`.
-- **The partitions keep their names.** Pagila's months are `payment_p2022_01`. `postgres.MonthlyPartitions` lists none of them, and `Ensure` fails on the overlap, so new months need SQL of your own.
-- **Foreign keys live on Pagila's partitions, not the parent,** so the payment relations are declared with `NoForeignKey`.
-- **Triggers, functions, domains, views, and the materialized view stay in the baseline.** The models name the `year` domain with `.Type("year")`, and `drift` accepts it, but a database built from the models alone would fail on it. That is why the history starts from the dump.
+- **Foreign keys live on Pagila's partitions, not the parent,** so the payment relations are declared with `NoForeignKey`. A month that `postgres.MonthlyPartitions` adds, named `payment_2022_08` beside Pagila's `payment_p2022_07`, has none of them, as Pagila's own July has none. Add them in SQL after `Ensure` if the new months need them.
+- **Triggers, functions, domains, views, and the materialized view stay in the baseline.** The models name the `year` domain with `.Type("year")`. `drift` passes, and lists the domain after its verdict, since a database built from the models alone would fail on it. That is why the history starts from the dump.
 - **`get_customer_balance()` is broken upstream:** it calls MySQL's `IF`.
 
 ## The data

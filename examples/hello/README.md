@@ -12,7 +12,7 @@ Alice is 30 and has 2 posts
 Happy birthday, Alice
 ```
 
-It creates `hello.db`, saves a user with two posts, loads them back and saves a changed age with `SaveChanges`. Run it again and Alice is a year older. Delete `hello.db` to start over.
+It creates `hello.db`, saves a user with two posts, loads them back through a session and saves a changed age with `SaveChanges`. Run it again and Alice is a year older. Delete `hello.db` to start over.
 
 The tables are plain SQL because migrations are PostgreSQL only for now. [blog](../blog/) shows migrations.
 

@@ -102,8 +102,8 @@ github.com/sagikazarmark/locafero v0.12.0 h1:/NQhBAkUb4+fH1jivKHWusDYFjMOOKU88ee
 github.com/sagikazarmark/locafero v0.12.0/go.mod h1:sZh36u/YSZ918v0Io+U9ogLYQJ9tLLBmM4eneO6WwsI=
 github.com/shopspring/decimal v1.6.0 h1:DcTwjCj4tJPLuGZYsR9W0hyX9pQwMIkdo26Ig1T9xX4=
 github.com/shopspring/decimal v1.6.0/go.mod h1:gawqmDU56v4yIKSwfBSFip1HdCCXN8/+DMd9qYNcwME=
-github.com/skudra-go/ant v0.5.1 h1:YI5ecmSZkh1Xjazjw1EF29AHWn7UXHsKLccQ0pUW++M=
-github.com/skudra-go/ant v0.5.1/go.mod h1:1nmSRiUL4hIBO2clfGfoC5Pg/WVhd7SYHeMVIDlZKfY=
+github.com/skudra-go/ant v0.6.0 h1:tKS3W0k3rGKskxGw1jUDuSt6xNTQQwAYVSDLRPdAyPo=
+github.com/skudra-go/ant v0.6.0/go.mod h1:1nmSRiUL4hIBO2clfGfoC5Pg/WVhd7SYHeMVIDlZKfY=
 github.com/spf13/afero v1.15.0 h1:b/YBCLWAJdFWJTN9cLhiXXcD7mzKn9Dm86dNnfyQw1I=
 github.com/spf13/afero v1.15.0/go.mod h1:NC2ByUVxtQs4b3sIUphxK0NioZnmxgyCrfzeuq8lxMg=
 github.com/spf13/cast v1.10.0 h1:h2x0u2shc1QuLHfxi+cTJvs30+ZAHOGRic8uyGTDWxY=
