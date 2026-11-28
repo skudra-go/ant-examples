@@ -90,8 +90,12 @@ func main() {
 		fmt.Println("Created", alice.Name)
 	}
 
+	// A session tracks what it loads, so SaveChanges knows what changed.
+	// The db from ant.Open doesn't track: it is for reads, inserts and bulk writes.
+	session := ant.Session(db)
+
 	// Load every adult with their posts. ant.Gte(&Users.Age, "18") wouldn't compile.
-	adults, err := db.Users.
+	adults, err := session.Users.
 		Where(ant.Gte(&Users.Age, 18)).
 		Include(&Users.Posts). // one query for every user's posts
 		OrderBy(&Users.Name).
@@ -107,7 +111,7 @@ func main() {
 	// Change a loaded user and save. Only the age column is written.
 	adults[0].Age++
 
-	err = db.SaveChanges(ctx)
+	err = session.SaveChanges(ctx)
 	if err != nil {
 		log.Fatal(err)
 	}
