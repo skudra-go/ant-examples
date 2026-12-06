@@ -11,5 +11,8 @@ import (
 func TestTheWelcomePageRenders(t *testing.T) {
 	client := tests.New(t)
 
-	client.Get("/").AssertOK().AssertInertia("Welcome").AssertProp("laravelVersion", laravel.Version)
+	client.Get("/").
+		AssertOK().
+		AssertInertia("Welcome").
+		AssertProp("laravelVersion", laravel.Version)
 }
