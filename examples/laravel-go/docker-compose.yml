@@ -1,0 +1,23 @@
+# docker compose up -d starts the PostgreSQL that both libraries share. The
+# application runs on the host with go run . (see README.md), so this file has
+# only the database. Its user may create databases, which laraveltest needs for
+# its numbered test copies (laravel_test_1, ...).
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: laravel
+      POSTGRES_PASSWORD: laravel
+      POSTGRES_DB: laravel
+    ports: ["127.0.0.1:55443:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      # Over TCP, because the image's first-run server answers on the socket and then
+      # restarts, which would catch a migrate run mid-connect.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U laravel -d laravel"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db:

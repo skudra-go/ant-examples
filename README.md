@@ -22,6 +22,7 @@ adults, err := db.Users.
 | [pagila](examples/pagila/) | ant adopted on an existing database, the Pagila DVD rental sample: hand-written models checked by `drift`, `adopt` and `baseline`, the first migration after them, and the classic Sakila queries checked against plain SQL | PostgreSQL |
 | [listmonk](examples/listmonk/) | A slice of a real application's data layer ported to ant: listmonk's subscribers, lists, campaigns, bounces and settings, on the schema and data its own installer makes, with each query checked against listmonk's SQL | PostgreSQL, Docker |
 | [azugo](examples/azugo/) | A web service on the azugo framework as a base configuration, and a playground of business logic: a UUID key on every model from one struct, validation errors as a 422, a cursor over a nullable column, optimistic concurrency, bulk inserts with a conflict clause, each with what ant allows, refuses and costs | PostgreSQL |
+| [laravel-go](examples/laravel-go/) | A Laravel Go app that serves the same API with Laravel's `model` package and with ant, through a small adapter: a shared pool, a session per request, route binding, error statuses and ant's migrations in `laravel migrate`. Written for the Laravel Go team, with the gaps in `FINDINGS.md` | Docker (PostgreSQL) |
 
 ## Run one
 
