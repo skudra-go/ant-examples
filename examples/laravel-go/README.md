@@ -2,7 +2,7 @@
 
 A small Laravel Go app (go.laravel.com v0.2.0, made with `laravel new --go`) that serves the same posts API twice: once with Laravel's own `model` package and once with [ant](https://github.com/skudra-go/ant) v0.6.0, a typed ORM for Go. Both sides share one database, one set of model structs, Laravel's validation and Laravel's paginator, and they answer with the same JSON.
 
-This is a proof of concept written for the Laravel Go team. It is not a request to replace `model` with ant. ant borrowed ideas from Laravel, and we wanted to see how cleanly a second data library can sit inside a Laravel Go app, what that looks like to the person writing handlers, and what is still missing. [FINDINGS.md](FINDINGS.md) lists what we found on both sides, with file and line references.
+This is a proof of concept written for the Laravel Go team.
 
 ## The two handlers
 
@@ -144,23 +144,6 @@ The `users` table stays Laravel's: `models/ant.go` excludes it from ant's migrat
 - Laravel reads `timestamptz` columns in the local time zone (a bug, we think: FINDINGS.md, Laravel item 3). ant's are `timestamptz` and Laravel's `Timestamps()` columns are not, so the same instant can render as `+02:00` from one side and `Z` from the other.
 - Statements ant sends on the pool skip Laravel's query listener, debug log and tracing.
 - Both libraries are before 1.0, and either API can change.
-
-## What Laravel Go would need
-
-In order of how much it would help:
-
-1. A way for another library to run inside the current transaction, ideally by accepting `db.From(ctx)` as an executor (it already has `ExecContext` and `QueryContext`), which also fixes test isolation and the listener blind spot.
-2. A `timestamptz` fix in the PostgreSQL driver.
-3. A boot hook that gives a package the opened database and can return an error.
-4. A hook to classify another library's errors into statuses before they are reported.
-
-## How realistic this is
-
-Readable, yes. A Laravel developer can read the ant handlers without knowing ant: they are the same shape, about the same length, and the validation, pagination and responses are Laravel's. The adapter is small and uses only public Laravel APIs, with no reflection, `unsafe` or forks.
-
-Production-ready, not yet. Without transaction sharing, any handler that writes through both libraries can leave half its work behind, and tests that write through ant need their own cleanup. Those two are the real blockers, and both depend on the hook in "What Laravel Go would need". Most of the remaining gaps are small: one is a driver bug, two are hooks.
-
-On effort: closing the transaction gap looks like a small change in either library once the shape is agreed, though we have not tried it. After that, a supported integration would mostly be the adapter here plus documentation.
 
 ## Run it
 

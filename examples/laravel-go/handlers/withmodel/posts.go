@@ -1,5 +1,5 @@
 // Package withmodel serves /api/model/posts with Laravel's model package.
-// handlers/withant serves the same routes, and the same JSON, with ant.
+// see handlers/withant/posts.go for the equivalent implementation with ant.
 package withmodel
 
 import (
