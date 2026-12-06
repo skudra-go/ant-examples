@@ -9,7 +9,11 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	antpostgres "github.com/skudra-go/ant/dialect/postgres"
+
+	"app/antlaravel"
 	"app/commands"
+	antfiles "app/database/ant"
 	"app/database/migrations"
 	"app/database/schema"
 	"app/database/seeders"
@@ -50,6 +54,12 @@ func Options() laravel.Options {
 		Jobs:      jobs.All,
 
 		Services: laravel.BuildServices(services.New),
+
+		// ant on Laravel's own pool: a session per request, its migrations
+		// run by laravel migrate, and the ant:diff and ant:check commands.
+		Packages: []laravel.Package{
+			antlaravel.New[models.AppDB](antpostgres.Dialect, antfiles.Files),
+		},
 	}
 }
 
