@@ -4,7 +4,7 @@ import "github.com/skudra-go/ant"
 
 // AppDB is ant's view of the database: one ant.Table per model. Laravel's
 // model package never sees it. antlaravel fills it in on Laravel's own
-// connection pool, and cmd/migrate reads it to write migrations.
+// connection pool, and the ant:diff command reads it to write migrations.
 type AppDB struct {
 	ant.Context
 	Users    ant.Table[User]
