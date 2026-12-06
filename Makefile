@@ -1,5 +1,5 @@
 # antfmt lives in the ant checkout next to this repository.
-EXAMPLES := examples/hello examples/blog examples/audit examples/ledger examples/pagila examples/listmonk examples/azugo
+EXAMPLES := examples/hello examples/blog examples/audit examples/ledger examples/pagila examples/listmonk examples/azugo examples/laravel-go
 
 .PHONY: fmt lint
 
