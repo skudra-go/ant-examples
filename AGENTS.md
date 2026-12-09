@@ -10,7 +10,7 @@ Guide for coding agents, and for people, working on ant-examples: runnable proje
 | `examples/pagila` | a release, from the module proxy | PostgreSQL with the Pagila database (`make db`) |
 | `examples/azugo` | a release, from the module proxy | PostgreSQL; `TEST_DATABASE_URL` for its tests |
 | `examples/laravel-go` | a release, from the module proxy | Docker: `make up` starts PostgreSQL on port 55443 for the app and its tests |
-| `examples/blog`, `examples/audit`, `examples/ledger` | `replace github.com/skudra-go/ant => ../../../ant`, an ant checkout next to this repository | Docker |
+| `examples/blog`, `examples/audit`, `examples/ledger`, `examples/dialect-parts` | `replace github.com/skudra-go/ant => ../../../ant`, an ant checkout next to this repository | Docker |
 | `examples/listmonk` | the same `replace` | PostgreSQL with listmonk's schema (`make install`), and `make upstream` for its SQL |
 
 - An example on a release shows what users get. Move it to a newer release only once its code builds against it, and run `go mod tidy` in it.

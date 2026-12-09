@@ -1,0 +1,76 @@
+{
+  "format": 1,
+  "dialect": "sqlite",
+  "latest": "0001_create_shop",
+  "tables": [
+    {
+      "name": "items",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "price",
+          "type": "integer"
+        }
+      ],
+      "primaryKey": {
+        "name": "items_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "sales",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "identity": true
+        },
+        {
+          "name": "item_id",
+          "type": "text"
+        },
+        {
+          "name": "paid",
+          "type": "integer"
+        }
+      ],
+      "primaryKey": {
+        "name": "sales_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "indexes": [
+        {
+          "name": "sales_item_id_idx",
+          "parts": [
+            {
+              "column": "item_id"
+            }
+          ]
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "sales_item_id_fkey",
+          "columns": [
+            "item_id"
+          ],
+          "refTable": "items",
+          "refColumns": [
+            "id"
+          ]
+        }
+      ]
+    }
+  ]
+}
