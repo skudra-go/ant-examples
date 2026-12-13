@@ -45,7 +45,7 @@ func demo(ctx context.Context, db *models.AppDB) error {
 
 	for _, row := range chart {
 		account := &models.Account{
-			Tenanted: models.Tenanted{TenantID: tenant.ID},
+			TenantID: tenant.ID,
 			Code:     row.code,
 			Name:     row.name,
 			Kind:     row.kind,
