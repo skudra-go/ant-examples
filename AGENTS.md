@@ -6,6 +6,7 @@ Guide for coding agents, and for people, working on ant-examples: runnable proje
 
 | Example | ant | Needs |
 |---|---|---|
+| `starter` | a release, from the module proxy; `gonew` copies it, so it stays a standalone module with no `replace` | Docker: `docker compose up -d --wait` starts PostgreSQL on port 55432 (`DB_PORT` moves it) |
 | `examples/hello` | a release, from the module proxy | Go |
 | `examples/pagila` | a release, from the module proxy | PostgreSQL with the Pagila database (`make db`) |
 | `examples/azugo` | a release, from the module proxy | PostgreSQL; `TEST_DATABASE_URL` for its tests |
@@ -30,6 +31,7 @@ Each example's own tests, from its folder:
 go test ./...                                    # hello
 TEST_DATABASE_URL=... go test ./...              # blog, audit, ledger (see each agents.md), azugo
 make up && go test ./...                         # laravel-go
+docker compose up -d --wait && make migrate test # starter
 make test                                        # pagila, listmonk
 ```
 
