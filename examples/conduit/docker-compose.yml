@@ -1,0 +1,22 @@
+# docker compose up -d starts the PostgreSQL that the server and the tests use.
+# The server runs on the host with go run ./cmd/server (see README.md), so this
+# file has only the database.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: conduit
+      POSTGRES_PASSWORD: conduit
+      POSTGRES_DB: conduit
+    ports: ["127.0.0.1:55444:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      # Over TCP, because the image's first-run server answers on the socket and then
+      # restarts, which would catch the first connection mid-start.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U conduit -d conduit"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db:
