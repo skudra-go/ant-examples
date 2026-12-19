@@ -10,6 +10,8 @@ Guide for coding agents, and for people, working on ant-examples: runnable proje
 | `examples/pagila` | a release, from the module proxy | PostgreSQL with the Pagila database (`make db`) |
 | `examples/azugo` | a release, from the module proxy | PostgreSQL; `TEST_DATABASE_URL` for its tests |
 | `examples/laravel-go` | a release, from the module proxy | Docker: `make up` starts PostgreSQL on port 55443 for the app and its tests |
+| `examples/conduit` | a release, from the module proxy | Docker: `make up` starts PostgreSQL on port 55444; `make spec` also needs `hurl` (or its Docker image on Linux) |
+| `examples/gorm-to-ant` | a release, from the module proxy (`after/`); GORM in `before/` | Go: both use SQLite in pure Go |
 | `examples/blog`, `examples/audit`, `examples/ledger` | `replace github.com/skudra-go/ant => ../../../ant`, an ant checkout next to this repository | Docker |
 | `examples/listmonk` | the same `replace` | PostgreSQL with listmonk's schema (`make install`), and `make upstream` for its SQL |
 

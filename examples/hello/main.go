@@ -117,4 +117,14 @@ func main() {
 	}
 
 	fmt.Println("Happy birthday,", adults[0].Name)
+	fmt.Print(next)
 }
+
+// next is what to do after the first run.
+const next = `
+Next: the quick start at https://skudra.net/quick-start
+Start a project from this example:
+  go run golang.org/x/tools/cmd/gonew@latest github.com/skudra-go/ant-examples/examples/hello example.com/myapp
+  cd myapp
+  go run .
+`

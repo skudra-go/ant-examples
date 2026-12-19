@@ -1,0 +1,429 @@
+{
+  "format": 1,
+  "dialect": "postgres",
+  "latest": "0001_init",
+  "tables": [
+    {
+      "name": "article_tags",
+      "columns": [
+        {
+          "name": "article_id",
+          "type": "bigint"
+        },
+        {
+          "name": "tag_id",
+          "type": "bigint"
+        }
+      ],
+      "primaryKey": {
+        "name": "article_tags_pkey",
+        "columns": [
+          "article_id",
+          "tag_id"
+        ]
+      },
+      "indexes": [
+        {
+          "name": "article_tags_tag_id_idx",
+          "parts": [
+            {
+              "column": "tag_id"
+            }
+          ]
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "article_tags_article_id_fkey",
+          "columns": [
+            "article_id"
+          ],
+          "refTable": "articles",
+          "refColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "article_tags_tag_id_fkey",
+          "columns": [
+            "tag_id"
+          ],
+          "refTable": "tags",
+          "refColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE"
+        }
+      ]
+    },
+    {
+      "name": "articles",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "identity": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "author_id",
+          "type": "bigint"
+        },
+        {
+          "name": "slug",
+          "type": "text"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "body",
+          "type": "text"
+        },
+        {
+          "name": "version",
+          "type": "bigint"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "nullable": true
+        }
+      ],
+      "primaryKey": {
+        "name": "articles_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "indexes": [
+        {
+          "name": "articles_author_id_idx",
+          "parts": [
+            {
+              "column": "author_id"
+            }
+          ]
+        },
+        {
+          "name": "articles_created_at_idx",
+          "parts": [
+            {
+              "column": "created_at"
+            }
+          ]
+        },
+        {
+          "name": "articles_slug_idx",
+          "parts": [
+            {
+              "column": "slug"
+            }
+          ],
+          "unique": true,
+          "where": "deleted_at IS NULL"
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "articles_author_id_fkey",
+          "columns": [
+            "author_id"
+          ],
+          "refTable": "users",
+          "refColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE"
+        }
+      ]
+    },
+    {
+      "name": "comments",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "identity": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "article_id",
+          "type": "bigint"
+        },
+        {
+          "name": "author_id",
+          "type": "bigint"
+        },
+        {
+          "name": "body",
+          "type": "text"
+        }
+      ],
+      "primaryKey": {
+        "name": "comments_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "indexes": [
+        {
+          "name": "comments_article_id_idx",
+          "parts": [
+            {
+              "column": "article_id"
+            }
+          ]
+        },
+        {
+          "name": "comments_author_id_idx",
+          "parts": [
+            {
+              "column": "author_id"
+            }
+          ]
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "comments_article_id_fkey",
+          "columns": [
+            "article_id"
+          ],
+          "refTable": "articles",
+          "refColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "comments_author_id_fkey",
+          "columns": [
+            "author_id"
+          ],
+          "refTable": "users",
+          "refColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE"
+        }
+      ]
+    },
+    {
+      "name": "favorites",
+      "columns": [
+        {
+          "name": "article_id",
+          "type": "bigint"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint"
+        }
+      ],
+      "primaryKey": {
+        "name": "favorites_pkey",
+        "columns": [
+          "article_id",
+          "user_id"
+        ]
+      },
+      "indexes": [
+        {
+          "name": "favorites_user_id_idx",
+          "parts": [
+            {
+              "column": "user_id"
+            }
+          ]
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "favorites_article_id_fkey",
+          "columns": [
+            "article_id"
+          ],
+          "refTable": "articles",
+          "refColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "favorites_user_id_fkey",
+          "columns": [
+            "user_id"
+          ],
+          "refTable": "users",
+          "refColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE"
+        }
+      ]
+    },
+    {
+      "name": "follows",
+      "columns": [
+        {
+          "name": "follower_id",
+          "type": "bigint"
+        },
+        {
+          "name": "followed_id",
+          "type": "bigint"
+        }
+      ],
+      "primaryKey": {
+        "name": "follows_pkey",
+        "columns": [
+          "follower_id",
+          "followed_id"
+        ]
+      },
+      "indexes": [
+        {
+          "name": "follows_followed_id_idx",
+          "parts": [
+            {
+              "column": "followed_id"
+            }
+          ]
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "follows_followed_id_fkey",
+          "columns": [
+            "followed_id"
+          ],
+          "refTable": "users",
+          "refColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "follows_follower_id_fkey",
+          "columns": [
+            "follower_id"
+          ],
+          "refTable": "users",
+          "refColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE"
+        }
+      ]
+    },
+    {
+      "name": "tags",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "identity": true
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ],
+      "primaryKey": {
+        "name": "tags_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "uniques": [
+        {
+          "name": "tags_name_key",
+          "columns": [
+            "name"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "users",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "identity": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "username",
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "password_hash",
+          "type": "text"
+        },
+        {
+          "name": "bio",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "image",
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primaryKey": {
+        "name": "users_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "uniques": [
+        {
+          "name": "users_email_key",
+          "columns": [
+            "email"
+          ]
+        },
+        {
+          "name": "users_username_key",
+          "columns": [
+            "username"
+          ]
+        }
+      ]
+    }
+  ]
+}
