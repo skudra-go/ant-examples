@@ -10,16 +10,18 @@ Every example requires an ant release from the module proxy, with no `replace`, 
 |---|---|
 | `starter` | Docker: `docker compose up -d --wait` starts PostgreSQL on port 55432 (`DB_PORT` moves it). `gonew` copies it, so it stays a standalone module |
 | `examples/hello` | Go |
+| `examples/catalog` | Go: SQLite by default, and any of the five databases through `DATABASE` and `DSN` |
 | `examples/gorm-to-ant` | Go: `before/` (GORM) and `after/` (ant) both use SQLite in pure Go |
 | `examples/dialect-parts` | Go: SQLite in pure Go |
-| `examples/blog`, `examples/audit`, `examples/ledger` | Docker |
+| `examples/blog` | Docker: MySQL on port 53316 |
+| `examples/audit`, `examples/ledger` | Docker |
 | `examples/conduit` | Docker: `make up` starts PostgreSQL on port 55444; `make spec` also needs `hurl` (or its Docker image on Linux) |
 | `examples/laravel-go` | Docker: `make up` starts PostgreSQL on port 55443 for the app and its tests |
 | `examples/pagila` | PostgreSQL with the Pagila database (`make db`) |
 | `examples/listmonk` | PostgreSQL with listmonk's schema (`make install`), and `make upstream` for its SQL |
 | `examples/azugo` | PostgreSQL; `TEST_DATABASE_URL` for its tests |
 
-- Move an example to a newer release only once its code builds against it, and run `go mod tidy` in it.
+- `make bump VERSION=v0.9.0` moves every example to a release, tidies and vets it. Run the tests after it.
 - To work against an unreleased ant, use a git-ignored `go.work` at the root (`go work init ./examples/<name> ../ant`), never a `replace` in `go.mod`. Delete it before you finish.
 - Docker builds use the example's own folder as their context and download ant from the module proxy. `Dockerfile.dockerignore` leaves out a local `go.work`.
 
@@ -33,7 +35,7 @@ make lint    # antfmt -l, go vet, and golangci-lint in every example
 Each example's own tests, from its folder:
 
 ```sh
-go test ./...                                    # hello
+go test ./...                                    # hello, catalog
 TEST_DATABASE_URL=... go test ./...              # blog, audit, ledger (see each agents.md), azugo
 make up && go test ./...                         # laravel-go
 docker compose up -d --wait && make migrate test # starter

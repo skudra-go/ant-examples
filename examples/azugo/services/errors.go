@@ -28,7 +28,7 @@ func notFound(err error, what string) error {
 // FieldError is one failed field rule.
 type FieldError struct {
 	Model string // the model's type name, as "User"
-	Field string // the Go field's name, as "Email"
+	Field string // the field's JSON name, as the client sent it: "email"
 	Err   error  // the rule's error, as validate.ErrRequired
 }
 

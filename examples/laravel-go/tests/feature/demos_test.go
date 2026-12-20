@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/google/go-cmp/cmp"
+	"github.com/skudra-go/ant"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
@@ -264,11 +265,9 @@ func TestMisspelledColumnsDoNotCompileWithAnt(t *testing.T) {
 	}
 }
 
-// TestAntDoesNotJoinLaravelTransactions shows the integration's biggest gap:
-// ant cannot join a db.Transaction, because Laravel does not hand out its
-// *sql.Tx, so ant's write commits even though the transaction rolls back.
-// When Laravel or ant adds the hook in FINDINGS.md, flip the last assertion.
-func TestAntDoesNotJoinLaravelTransactions(t *testing.T) {
+// TestAntJoinsLaravelTransactions writes with both libraries in one
+// db.Transaction, and its rollback undoes both.
+func TestAntJoinsLaravelTransactions(t *testing.T) {
 	client, fixture := tests.NewSeeded(t)
 	author := fixture.Users[0]
 	rollBack := errors.New("roll back")
@@ -287,6 +286,18 @@ func TestAntDoesNotJoinLaravelTransactions(t *testing.T) {
 			return err
 		}
 
+		// Both rows are there for both libraries until the transaction ends.
+		n, err := antlaravel.DB[models.AppDB](ctx).Posts.
+			Where(ant.StartsWith(&models.Posts.Title, "by ")).
+			Count(ctx)
+		if err != nil {
+			return err
+		}
+
+		if n != 2 {
+			t.Errorf("ant sees %d of the transaction's 2 posts", n)
+		}
+
 		return rollBack
 	})
 	if !errors.Is(err, rollBack) {
@@ -294,7 +305,5 @@ func TestAntDoesNotJoinLaravelTransactions(t *testing.T) {
 	}
 
 	client.AssertDatabaseMissing("posts", db.Values{"title": "by model"})
-
-	// The gap: ant's row is there.
-	client.AssertDatabaseHas("posts", db.Values{"title": "by ant"})
+	client.AssertDatabaseMissing("posts", db.Values{"title": "by ant"})
 }

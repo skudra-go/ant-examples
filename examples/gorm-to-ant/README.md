@@ -1,6 +1,6 @@
 # gorm-to-ant
 
-A deliberately small HTTP JSON service, written twice: `before/` on GORM and `after/` on ant v0.8.0. Each folder is its own module with tests, and both answer the same two routes with the same JSON:
+A deliberately small HTTP JSON service, written twice: `before/` on GORM and `after/` on ant v0.9.0. Each folder is its own module with tests, and both answer the same two routes with the same JSON:
 
 - `GET /users/{id}/posts?limit=&offset=` lists a user's posts, newest first. Limit defaults to 20 (1 to 100).
 - `PATCH /users/{id}` changes `name` and `age` from a JSON body. Both are pointers in the request struct, so `"age": 0` means "set it to 0" and a missing `age` means "leave it".

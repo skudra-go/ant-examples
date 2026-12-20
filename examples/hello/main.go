@@ -34,24 +34,6 @@ type AppDB struct {
 
 var Users = ant.Fields[User]()
 
-// Migrations run on PostgreSQL only for now, so on SQLite the tables are plain SQL.
-const tables = `
-CREATE TABLE IF NOT EXISTS users (
-	id INTEGER PRIMARY KEY,
-	created_at TIMESTAMP NOT NULL,
-	updated_at TIMESTAMP NOT NULL,
-	name TEXT NOT NULL,
-	email TEXT NOT NULL UNIQUE,
-	age INTEGER NOT NULL
-);
-CREATE TABLE IF NOT EXISTS posts (
-	id INTEGER PRIMARY KEY,
-	created_at TIMESTAMP NOT NULL,
-	updated_at TIMESTAMP NOT NULL,
-	user_id INTEGER NOT NULL REFERENCES users (id),
-	title TEXT NOT NULL
-)`
-
 func main() {
 	ctx := context.Background()
 
@@ -67,7 +49,9 @@ func main() {
 
 	defer db.Close()
 
-	if _, err := ant.Raw[any](db, tables).Exec(ctx); err != nil {
+	// EnsureCreated makes the tables that are missing, straight from the structs. For
+	// data you keep, write migrations instead: https://skudra.net/migrations
+	if err := db.EnsureCreated(ctx); err != nil {
 		log.Fatal(err)
 	}
 

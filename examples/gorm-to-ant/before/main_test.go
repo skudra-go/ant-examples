@@ -21,6 +21,14 @@ func newTestServer(t *testing.T) (http.Handler, *gorm.DB) {
 		t.Fatal(err)
 	}
 
+	pool, err := db.DB()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Closed before the folder goes, which Windows asks for.
+	t.Cleanup(func() { _ = pool.Close() })
+
 	if err := db.AutoMigrate(&User{}, &Post{}); err != nil {
 		t.Fatal(err)
 	}

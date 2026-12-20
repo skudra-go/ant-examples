@@ -99,8 +99,7 @@ func mustProject(t *testing.T, db *models.DB, owner *models.User) *models.Projec
 	return project
 }
 
-// The base's hook gives every model a version 7 key on Insert. InsertMany runs
-// no hooks, so a zero key is refused there.
+// Base's Configure gives every model a version 7 key, on Insert and InsertMany.
 func TestBaseKey(t *testing.T) {
 	db := open(t)
 	ctx := t.Context()
@@ -115,11 +114,6 @@ func TestBaseKey(t *testing.T) {
 		t.Fatalf("project key %s", project.ID)
 	}
 
-	_, err := db.Users.InsertMany(ctx, []*models.User{{Name: "Bob", Email: "bob@example.com"}})
-	if !errors.Is(err, ant.ErrZeroKey) {
-		t.Fatalf("InsertMany with zero keys: %v, want ant.ErrZeroKey", err)
-	}
-
 	imported, err := services.NewUserService(db).ImportUsers(
 		ctx,
 		[]services.NewUser{
@@ -131,12 +125,13 @@ func TestBaseKey(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if imported[0].ID.Version() != 7 || imported[0].Email != "bob@example.com" {
+	if imported[0].ID.Version() != 7 || imported[1].ID.Version() != 7 ||
+		imported[0].Email != "bob@example.com" {
 		t.Fatalf("imported %+v", imported[0])
 	}
 }
 
-// User's own BeforeInsert hides Base's, so it calls it, and lowers the email,
+// User's BeforeInsert lowers the email,
 // which PostgreSQL's unique index would otherwise compare by case.
 func TestCreateUser(t *testing.T) {
 	db := open(t)
@@ -164,7 +159,7 @@ func TestCreateUser(t *testing.T) {
 	err = db.Users.Insert(ctx, &models.User{Name: "Bob", Email: " bob@example.com"})
 
 	fields := services.FieldErrors(err)
-	if len(fields) != 1 || fields[0].Field != "Email" {
+	if len(fields) != 1 || fields[0].Field != "email" {
 		t.Fatalf("an insert of an email with a space: %v, want the Email rule", err)
 	}
 
@@ -194,12 +189,12 @@ func TestValidationErrors(t *testing.T) {
 	}
 
 	var first *ant.ValidationError
-	if !errors.As(err, &first) || first.Field != "Name" {
+	if !errors.As(err, &first) || first.Field != "name" {
 		t.Fatalf("errors.As: %v", err)
 	}
 
 	fields := services.FieldErrors(err)
-	if len(fields) != 2 || fields[0].Field != "Name" || fields[1].Field != "Email" {
+	if len(fields) != 2 || fields[0].Field != "name" || fields[1].Field != "email" {
 		t.Fatalf("FieldErrors: %+v", fields)
 	}
 
@@ -208,17 +203,32 @@ func TestValidationErrors(t *testing.T) {
 	}
 }
 
-// ImportUsers goes through InsertMany, which runs no field rules: it stores an
-// email CreateUser refuses.
-func TestImportSkipsRules(t *testing.T) {
+// ImportUsers goes through InsertMany, which checks every row's rules before it
+// sends anything: one bad email refuses the import, and nothing is written.
+func TestImportChecksRules(t *testing.T) {
 	db := open(t)
+	ctx := t.Context()
 
 	_, err := services.NewUserService(db).ImportUsers(
-		t.Context(),
-		[]services.NewUser{{Email: "not-an-email"}},
+		ctx,
+		[]services.NewUser{
+			{Name: "Ann", Email: "ann@example.com"},
+			{Name: "Bob", Email: "not-an-email"},
+		},
 	)
+
+	fields := services.FieldErrors(err)
+	if len(fields) != 1 || fields[0].Field != "email" {
+		t.Fatalf("import with a bad email: %v", err)
+	}
+
+	n, err := db.Users.Count(ctx)
 	if err != nil {
-		t.Fatalf("InsertMany checked the rules: %v; update ImportUsers and the README", err)
+		t.Fatal(err)
+	}
+
+	if n != 0 {
+		t.Fatalf("a refused import left %d users", n)
 	}
 }
 
@@ -251,7 +261,7 @@ func TestDefaultField(t *testing.T) {
 	)
 
 	fields := services.FieldErrors(err)
-	if len(fields) != 1 || fields[0].Field != "Status" {
+	if len(fields) != 1 || fields[0].Field != "status" {
 		t.Fatalf("emptying Status: %v", err)
 	}
 }
@@ -384,7 +394,7 @@ func TestStaleUpdate(t *testing.T) {
 }
 
 // InsertFrom adds every user in one statement and skips those already on the
-// project. Key and role come from the column defaults.
+// project. The key is mapped, and the role comes from its column default.
 func TestAddEveryone(t *testing.T) {
 	db := open(t)
 	ctx := t.Context()
@@ -412,7 +422,7 @@ func TestAddEveryone(t *testing.T) {
 
 	for _, m := range members {
 		if m.Role != "member" || m.ID.Version() != 4 || m.CreatedAt.IsZero() {
-			t.Fatalf("member %+v, want the column defaults", m)
+			t.Fatalf("member %+v, want a version 4 key and the default role", m)
 		}
 	}
 

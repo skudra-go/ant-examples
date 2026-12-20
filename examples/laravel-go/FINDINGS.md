@@ -1,23 +1,20 @@
 # Findings
 
-What building this example showed about connecting a second data library to Laravel Go (go.laravel.com v0.2.0) and about ant (v0.6.0). Each item says where in the code it comes from. Nothing in either library was changed; the suggestions are only suggestions.
+What building this example showed about connecting a second data library to Laravel Go (go.laravel.com v0.2.0) and about ant (first v0.6.0, now v0.9.0). Each item says where in the code it comes from. Nothing in either library was changed; the suggestions are only suggestions.
 
 ## Laravel Go
 
-### 1. A second library cannot join `db.Transaction`
+### 1. A second library can join `db.Transaction`, through its methods
 
-A transaction keeps its `*sql.Tx` in an unexported field (`db/tx.go:244`), and nothing builds a `*db.DB` from an outside `*sql.Tx`. So inside `db.Transaction`, ant runs on the pool, and its writes commit even when Laravel's transaction rolls back. `TestAntDoesNotJoinLaravelTransactions` in `tests/feature/demos_test.go` pins the gap.
+A transaction keeps its `*sql.Tx` in an unexported field (`db/tx.go:244`), so a library that needs one cannot join it. At first ant was such a library, and what it wrote inside `db.Transaction` committed even when the transaction rolled back.
 
-There are two ways to close it:
+ant v0.9.0 closed this from its side with `ant.UseExecutor`, which takes any value with `ExecContext` and `QueryContext`. `db.From(ctx)` has both (`db/db.go:622` and `:677`), so `antlaravel.DB(ctx)` inside a `db.Transaction` runs in it, and keeps Laravel's lock, query listener and log. `TestAntJoinsLaravelTransactions` in `tests/feature/demos_test.go` writes with both libraries and rolls both back. It runs with the `StatementSavepoints: true` that Laravel sets under test (`laraveltest/database.go:177`), and ant's own savepoints work beside Laravel's.
 
-- On ant's side, which is the one we would try first: let ant run on any value with `ExecContext` and `QueryContext`. That is all ant needs from a connection (`internal/exec/exec.go:11`), and `db.From(ctx)` already has both methods (`db/db.go:622` and `:677`). Going through them also keeps Laravel's transaction lock, its query listener and its log.
-- On Laravel's side: a method that returns the current `*sql.Tx`. It is simpler, but statements sent on it skip the lock and the listener.
+What remains is that ant cannot see Laravel's transaction end. Its observers, which wait for a commit, don't run, and after a rollback the session still takes what it saved as saved.
 
-Open question: under test, Laravel opens the database with `StatementSavepoints: true` (`laraveltest/database.go:177`), so on PostgreSQL it sets a `savepoint laravel_statement` before every statement in a top-level transaction. ant sets savepoints of its own for nested transactions. Reading the code, the two look compatible, since Laravel sets its savepoint again each time and never releases it, but we have not run it.
+### 2. Test isolation reaches a second library too
 
-### 2. Test isolation does not reach a second library
-
-`RefreshDatabase` wraps each test in a transaction and rolls it back, and the testing docs say not to write cleanup by hand. Because of item 1, rows that ant writes are outside that transaction. `tests.NewSeeded` (`tests/ant.go`) works around it: it commits its fixtures through ant on a pool of its own and deletes them when the test ends, after the client has rolled back. Anything a test writes through ant has to be cleaned up the same way.
+`RefreshDatabase` wraps each test in a transaction and rolls it back. Since item 1, what ant writes in a test is in that transaction, so `tests.NewSeeded` (`tests/ant.go`) inserts its rows through `antlaravel.DB` and cleans nothing up.
 
 ### 3. `timestamptz` comes back in the local time zone (a bug, we think)
 
@@ -33,7 +30,7 @@ Open question: under test, Laravel opens the database with `StatementSavepoints:
 
 ### 6. Statements on `Pool()` are invisible to Laravel's tooling
 
-`Pool()` is documented as the escape hatch for other libraries (`db/db.go:450`), and statements on it skip the query listener, the debug log and tracing. In this example, `tests.RecordSQL` has to record both sides separately: `options.QueryListener` for Laravel, `ant.WithInterceptor` for ant. Item 1's executor route would fix this too.
+`Pool()` is documented as the escape hatch for other libraries (`db/db.go:450`), and statements on it skip the query listener, the debug log and tracing. In this example, `tests.RecordSQL` has to record both sides separately: `options.QueryListener` for Laravel, `ant.WithInterceptor` for ant. Inside a transaction, item 1's route goes through the listener. Outside one, ant still runs on the pool, so that reads stream.
 
 ### 7. Read replicas are out of reach
 
@@ -54,9 +51,9 @@ Laravel's console parses flags before `Run`, so `antlaravel` exposes only the tw
 
 ## ant
 
-### 1. `UseTx` takes a concrete `*sql.Tx`
+### 1. `UseTx` takes a concrete `*sql.Tx` (closed in v0.9.0)
 
-`ant.UseTx` (`tx.go:1051`) needs the `*sql.Tx`, which Laravel does not hand out. Accepting the `Executor` interface ant already defines internally would close Laravel item 1 from ant's side.
+`ant.UseTx` needs the `*sql.Tx`, which Laravel does not hand out. `ant.UseExecutor` takes the two methods ant needs instead. See Laravel item 1.
 
 ### 2. `migrate.FS` ignores `Config.Parse` and `Config.Name`
 
@@ -84,5 +81,4 @@ ant generates `timestamptz`, and Laravel's `Timestamps()` makes `timestamp(6) wi
 
 ## Untested
 
-- Item 1's executor route, with Laravel's statement savepoints.
-- Any database other than PostgreSQL: ant's migrations are PostgreSQL only, and this example uses them.
+- Any database other than PostgreSQL: the committed migration files are for PostgreSQL.

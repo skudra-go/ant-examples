@@ -1,6 +1,6 @@
 # playground
 
-An [azugo](https://azugo.io) web service on ant v0.6.0, in two roles:
+An [azugo](https://azugo.io) web service on ant v0.9.0, in two roles:
 
 - **The base configuration** for a new service: settings read once in `config.go`, one `ant.Open` in `app.go`, a migrate command, a UUID key on every model through one embedded struct, and errors turned into status codes in one place.
 - **A playground** for business logic that real services meet, some of it odd. Each case has a test that shows what ant does with it: what it allows, what it refuses, and what each approach costs.
@@ -86,12 +86,11 @@ Each case names the test that shows it, in `services/services_test.go`.
 
 ### A UUID key on every model, from one struct
 
-`models.Base` holds `ID uuid.UUID`, `CreatedAt` and `UpdatedAt`, and a `BeforeInsert` that fills a zero key with `ids.UUIDv7[uuid.UUID]()`. Every model embeds it and needs no `Configure` for its key. The column is `uuid`, 16 bytes, and version 7 keys sort by time, so new rows land at the end of the index. (`TestBaseKey`)
+`models.Base` holds `ID uuid.UUID`, `CreatedAt` and `UpdatedAt`, and a `Configure` that says the key is made by `ids.UUIDv7[uuid.UUID]`. ant runs it on every model that embeds `Base`, so no model says anything about its key. The column is `uuid`, 16 bytes, and version 7 keys sort by time, so new rows land at the end of the index. (`TestBaseKey`)
 
-- **Allowed:** `Insert`, `SaveChanges` and `Upsert` run the hook, so they fill the key.
-- **Refused:** `InsertMany` runs no hooks, so it refuses rows with a zero key with `ant.ErrZeroKey`. `ImportUsers` sets each key itself.
-- **Drawback:** a model with a `BeforeInsert` of its own hides Base's. `User` has one, to lower emails, so it calls `u.Base.BeforeInsert(ctx)` first. Forget that, and every insert of the model fails with `ant.ErrZeroKey`. The tests catch it on the first insert.
-- **The alternatives:** `ant.GenerateKey(b, &Users.ID, ids.UUIDv7[uuid.UUID])` in each model's `Configure` covers `InsertMany` too, at one line per model. A database default, `b.Column(&X.ID).Default("gen_random_uuid()")`, covers every insert, but `gen_random_uuid()` is version 4, random across the index, and `InsertMany` leaves the keys zero on the structs. `Membership` uses both: the hook for single writes, and the default for `InsertFrom`.
+- **Allowed:** `Insert`, `InsertMany`, `SaveChanges` and `Upsert` all fill a zero key. A model with a `Configure` of its own keeps it: that one runs after Base's.
+- **Drawback:** `InsertFrom` copies rows inside the database, where no Go runs, so it has to map the key to an expression, as `AddEveryone` does with `gen_random_uuid()`. Forget it, and ant refuses the insert and says what to map.
+- **The alternative:** a database default on every model, `b.Column(&Users.ID).Default("gen_random_uuid()")`, with no generator. But `gen_random_uuid()` is version 4, random across the index, and the keys are known only once the rows are written.
 
 ### Validation errors for a client
 
@@ -99,7 +98,8 @@ Each case names the test that shows it, in `services/services_test.go`.
 
 - **Allowed:** ant joins one `*ant.ValidationError` per failing field with `errors.Join`, so the client gets every field at once. `services.FieldErrors` walks the joins, and any `%w` wrapped around them. `errors.Is(err, validate.ErrRequired)` still works.
 - **Refused:** a type assertion, `err.(*ant.ValidationError)`, never matches, even for one failed field. `errors.As` finds the first.
-- **Drawback:** `ValidationError.Field` is the Go name, `Email`. The router maps it to the JSON name, `email`, through the model's struct tags. A `Validate` method's error isn't a `ValidationError`, so it would be a 500 here. Return your own error type from one and map it too.
+- **Allowed:** `ValidationError.Field` is the field's JSON name, `email`, so the router answers with it as it is.
+- **Drawback:** a `Validate` method's error isn't a `ValidationError`, so it would be a 500 here. Return your own error type from one and map it too.
 
 ### Rules run before hooks
 
@@ -107,15 +107,16 @@ Field rules run before `Validate` and `BeforeInsert`. `User.BeforeInsert` trims 
 
 ### A unique email, by the index
 
-PostgreSQL's unique index compares text by case, so `Ann@example.com` and `ann@example.com` are both accepted unless the email is stored in one case. `CreateUser` inserts and turns `ant.IsUniqueViolation` into `ErrConflict`, 409. (`TestCreateUser`)
+PostgreSQL's unique index compares text by case, so `Ann@example.com` and `ann@example.com` are both accepted unless the email is stored in one case. `CreateUser` inserts and turns a violation of `users_email_key`, by `ant.ConstraintName`, into `ErrConflict`, 409. A second unique column would not be reported as a taken email. (`TestCreateUser`)
 
 - **Drawback of the other way:** `FirstOrCreate`, or a lookup before the insert, races. Two requests both find no user and both insert, and only the index stops the second. Let the index decide.
 
-### Bulk inserts skip the rules
+### Bulk inserts check the rules
 
-`ImportUsers` uses `InsertMany`, one statement per thousand rows. (`TestImportSkipsRules`)
+`ImportUsers` uses `InsertMany`, one statement per thousand rows. It runs the model's field rules on every row before it sends the first statement. (`TestImportChecksRules`)
 
-- **Drawback:** `InsertMany` runs no hooks and no field rules, so it stores an email `CreateUser` refuses. Check bulk input yourself before the call.
+- **Refused:** one bad email refuses the whole import, with an error that names the row and the field. For a backfill of rows you can't fix, `ant.WithoutValidation(ctx)` skips the rules.
+- **Drawback:** it runs no hooks, so `ImportUsers` lowers the emails itself.
 
 ### A field the database fills
 
@@ -150,7 +151,7 @@ PostgreSQL's unique index compares text by case, so `Ann@example.com` and `ann@e
 `AddEveryone` is one `INSERT ... SELECT` from users, through `InsertFrom` with `ant.WithConflict(... DoNothing())`, so running it again adds only the users who aren't members yet. (`TestAddEveryone`)
 
 - **Allowed:** the conflict clause skips existing pairs in the same statement, where a `NotExists` filter could still race another insert into a unique violation.
-- **Drawback:** `InsertFrom` writes only the columns the projection maps, and runs no hooks. So `Membership`'s key and role need column defaults, and the timestamps are mapped with `now()`. A NOT NULL column with neither fails the whole statement. The keys it makes are version 4, from `gen_random_uuid()`.
+- **Drawback:** `InsertFrom` writes only the columns the projection maps, and runs no hooks. So `AddEveryone` maps the key to `gen_random_uuid()` and the timestamps to `now()`, and `Role` has a column default. A NOT NULL column with neither fails the whole statement. The keys it makes are version 4.
 
 ### Reading a task after a bulk delete
 

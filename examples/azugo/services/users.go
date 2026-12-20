@@ -7,7 +7,6 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/skudra-go/ant"
-	"github.com/skudra-go/ant/ids"
 
 	"github.com/skudra-go/ant-examples/playground/models"
 )
@@ -46,6 +45,11 @@ func (s *UserService) GetUserByID(ctx context.Context, id uuid.UUID) (*models.Us
 	return user, notFound(err, "user")
 }
 
+// usersEmailKey is the unique constraint ant gave users.email. Comparing with it,
+// rather than asking for any unique violation, keeps a second unique column from
+// being reported as a taken email.
+const usersEmailKey = "users_email_key"
+
 // CreateUser inserts a user. A failed field rule comes back as ant's joined
 // validation errors (see FieldErrors), and a taken email as ErrConflict.
 //
@@ -63,7 +67,7 @@ func (s *UserService) CreateUser(ctx context.Context, in NewUser) (*models.User,
 	}
 
 	err := s.db.Users.Insert(ctx, user)
-	if ant.IsUniqueViolation(err) {
+	if ant.ConstraintName(err) == usersEmailKey {
 		return nil, fmt.Errorf("email %s: %w", user.Email, ErrConflict)
 	}
 
@@ -76,23 +80,21 @@ func (s *UserService) CreateUser(ctx context.Context, in NewUser) (*models.User,
 
 // ImportUsers inserts many users in one statement per thousand rows.
 //
-// InsertMany runs no hooks, so Base's BeforeInsert doesn't give the rows keys,
-// and User's doesn't lower the emails: both are done here. It runs no field
-// rules either, so it stores an email that CreateUser would refuse. Check the
-// input before calling it.
+// InsertMany fills the keys and checks the model's rules before it sends
+// anything, so one bad row refuses the whole import, and the error names it. It
+// runs no hooks, so the emails are lowered here.
 func (s *UserService) ImportUsers(ctx context.Context, in []NewUser) ([]*models.User, error) {
 	users := make([]*models.User, len(in))
 
 	for i, u := range in {
 		users[i] = &models.User{
-			ID:    ids.UUIDv7[uuid.UUID](),
 			Name:  strings.TrimSpace(u.Name),
 			Email: models.NormalizeEmail(u.Email),
 		}
 	}
 
 	_, err := s.db.Users.InsertMany(ctx, users)
-	if ant.IsUniqueViolation(err) {
+	if ant.ConstraintName(err) == usersEmailKey {
 		return nil, fmt.Errorf("an email is taken: %w", ErrConflict)
 	}
 

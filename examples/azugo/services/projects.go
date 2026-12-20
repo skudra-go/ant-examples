@@ -91,15 +91,16 @@ func (s *ProjectService) LogDone(
 // AddEveryone puts every user on the project, in one INSERT ... SELECT, and
 // skips the users already on it. It returns how many it added.
 //
-// InsertFrom writes only the columns the projection maps. Membership's key and
-// role come from their column defaults, since no hook runs to fill the key, and
-// the timestamps are mapped here, since ant stamps them only on the writes of a
-// struct.
+// InsertFrom writes only the columns the projection maps, and no Go runs per row.
+// So the key is made by PostgreSQL, and the timestamps are mapped too: leave out a
+// key that Base generates in Go, and ant refuses the insert and says so. Role
+// comes from its column default.
 func (s *ProjectService) AddEveryone(ctx context.Context, projectID uuid.UUID) (int64, error) {
 	now := ant.SQL[time.Time]("now()")
 
 	everyone := ant.Project[models.Membership](
 		s.db.Users.Query(),
+		ant.IntoExpr(&models.Memberships.ID, ant.SQL[uuid.UUID]("gen_random_uuid()")),
 		ant.Into(&models.Memberships.UserID, &models.Users.ID),
 		ant.IntoExpr(&models.Memberships.ProjectID, ant.SQL[uuid.UUID]("?::uuid", projectID)),
 		ant.IntoExpr(&models.Memberships.CreatedAt, now),

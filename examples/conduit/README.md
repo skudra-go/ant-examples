@@ -1,6 +1,6 @@
 # Conduit with ant
 
-The [RealWorld](https://github.com/gothinkster/realworld) "Conduit" API (users, profiles, articles, comments, favorites, tags and a feed), written on Go's `net/http` and [ant](https://github.com/skudra-go/ant) v0.8.0, a typed ORM for Go. It is a small but complete service, and its point is to show where each ant feature goes in a real application: the models, the migrations, the session per request, the transaction around two writes, soft deletes, optimistic concurrency, and the tests.
+The [RealWorld](https://github.com/gothinkster/realworld) "Conduit" API (users, profiles, articles, comments, favorites, tags and a feed), written on Go's `net/http` and [ant](https://github.com/skudra-go/ant) v0.9.0, a typed ORM for Go. It is a small but complete service, and its point is to show where each ant feature goes in a real application: the models, the migrations, the session per request, the transaction around two writes, soft deletes, optimistic concurrency, and the tests.
 
 The spec is [RealWorld's OpenAPI file](https://github.com/gothinkster/realworld/blob/main/specs/api/openapi.yml). `make spec` runs the project's official Hurl tests against this server. The code is written from the spec and from ant's docs.
 
