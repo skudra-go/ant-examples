@@ -1,26 +1,28 @@
-# docker compose up --build runs the whole example: PostgreSQL, then migrations,
+# docker compose up --build runs the whole example: MySQL, then migrations,
 # then demo data, then the API on http://localhost:8080.
 
 x-app: &app
   build:
     context: .
   environment: &env
-    DATABASE_URL: postgres://blog:blog@db:5432/blog?sslmode=disable
+    DATABASE_URL: blog:blog@tcp(db:3306)/blog?parseTime=true
     ADMIN_TOKEN: dev-token
 
 services:
   db:
-    image: postgres:17
+    image: mysql:8.4
     environment:
-      POSTGRES_USER: blog
-      POSTGRES_PASSWORD: blog
-      POSTGRES_DB: blog
-    ports: ["127.0.0.1:55440:5432"]
-    volumes: ["db:/var/lib/postgresql/data"]
+      MYSQL_USER: blog
+      MYSQL_PASSWORD: blog
+      MYSQL_DATABASE: blog
+      # For the tests, which create a database of their own.
+      MYSQL_ROOT_PASSWORD: root
+    ports: ["127.0.0.1:53316:3306"]
+    volumes: ["db:/var/lib/mysql"]
     healthcheck:
       # Over TCP, because the image's first-run server answers on the socket and then
       # restarts, which would catch the migrate service mid-connect.
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U blog -d blog"]
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -ublog -pblog blog -e 'SELECT 1'"]
       interval: 2s
       timeout: 5s
       retries: 30

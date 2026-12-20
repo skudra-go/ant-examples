@@ -4,9 +4,9 @@
 package main
 
 import (
-	_ "github.com/jackc/pgx/v5/stdlib"
+	_ "github.com/go-sql-driver/mysql"
 
-	"github.com/skudra-go/ant/dialect/postgres"
+	"github.com/skudra-go/ant/dialect/mysql"
 	"github.com/skudra-go/ant/migrate"
 
 	"github.com/skudra-go/ant-examples/blog/migrations"
@@ -14,5 +14,5 @@ import (
 )
 
 func main() {
-	migrate.Main[models.AppDB](postgres.Dialect, migrate.Config{Embedded: migrations.Files})
+	migrate.Main[models.AppDB](mysql.Dialect, migrate.Config{Embedded: migrations.Files})
 }

@@ -1,6 +1,6 @@
 # Blog
 
-A JSON API for a blog, started from nothing. It has users, posts, comments, and tags, and shows the parts of [ant](https://github.com/skudra-go/ant) a real project touches: relations, change tracking, soft deletes, and above all migrations, from the first table to a rename on a table with data in it.
+A JSON API for a blog, started from nothing. It has users, posts, comments, and tags, and shows the parts of [ant](https://github.com/skudra-go/ant) a real project touches: relations, change tracking, soft deletes, and above all migrations, from the first table to a rename on a table with data in it. It runs on MySQL 8, to show that none of this is tied to PostgreSQL.
 
 ## Run it
 
@@ -8,11 +8,12 @@ A JSON API for a blog, started from nothing. It has users, posts, comments, and 
 docker compose up --build
 ```
 
-That starts PostgreSQL, applies the migrations, adds demo data, and serves the API on port 8080.
+That starts MySQL, applies the migrations, adds demo data, and serves the API on port 8080.
 
 ```sh
 curl localhost:8080/posts
 curl localhost:8080/posts/hello-ant
+curl 'localhost:8080/posts?q=seeder'
 curl localhost:8080/stats
 
 curl -X POST localhost:8080/posts -H 'Authorization: Bearer dev-token' \
@@ -23,7 +24,7 @@ curl -X POST localhost:8080/posts/my-first-post/publish -H 'Authorization: Beare
 | Route | Does | Token |
 | --- | --- | --- |
 | `GET /healthz` | Checks the database | |
-| `GET /posts?tag=&page=&size=` | Lists published posts | |
+| `GET /posts?tag=&q=&page=&size=` | Lists published posts, with a tag or with some text in them | |
 | `GET /posts/{slug}` | Reads a post and its comments | |
 | `GET /stats` | Reads the `post_stats` view | |
 | `GET /users/{id}` | Reads a user | |
@@ -86,10 +87,10 @@ Every file in `migrations/versions` was written by `go run ./cmd/migrate diff`, 
 | File | What happened |
 | --- | --- |
 | `0001_create_blog` | The first `diff`, from the structs alone. Note the indexes on foreign keys, and the join table. |
-| `0002_add_post_slug` | `slug` is required and unique. The generated file gave every existing post the same empty slug, and warned that this would fail, which it did, safely. So it was edited by hand to fill slugs from titles. |
+| `0002_add_post_slug` | `slug` is required and unique. The generated file adds the column empty, makes it required, and warns that a table with rows needs a distinct slug in between. That `UPDATE` was written by hand, from the titles. |
 | `0003_lowercase_tags` | In [migrations/data.go](migrations/data.go). A data fix, in Go, in sequence with the SQL. |
 | `0004_rename_bio_to_about` | A rename, with `--rename users.bio=about`, which keeps the data. |
-| `0005_index_published_posts` | A partial index, from one line in `Post.Configure`. |
+| `0005_index_published_posts` | An index for the list of published posts, from one line in `Post.Configure`. It covers `deleted_at` and `published_at`, since MySQL has no partial indexes. |
 | `code/10_post_stats.sql` | A view, which reruns when edited. `models.PostStat` reads from it. |
 
 ## Changing the schema
@@ -98,7 +99,7 @@ You need Go 1.27 or later, and the database running.
 
 ```sh
 docker compose up -d db
-export DATABASE_URL='postgres://blog:blog@localhost:55440/blog?sslmode=disable'
+export DATABASE_URL='blog:blog@tcp(127.0.0.1:53316)/blog?parseTime=true'
 ```
 
 Change a struct, then:
@@ -127,7 +128,7 @@ For a small deployment, set `AUTO_MIGRATE=true`, and the server applies migratio
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | yes | PostgreSQL connection string |
+| `DATABASE_URL` | yes | MySQL connection string, `user:password@tcp(host:port)/database?parseTime=true` |
 | `ADMIN_TOKEN` | yes | Guards the routes that write |
 | `PORT` | no | Defaults to 8080 |
 | `AUTO_MIGRATE` | no | Applies migrations when the server starts |
@@ -139,8 +140,8 @@ For a small deployment, set `AUTO_MIGRATE=true`, and the server applies migratio
 go test ./...
 ```
 
-The service tests skip without a database. With one, they build a schema of their own from the real migrations, so a broken migration fails there first:
+The service tests skip without a database. With one, they make a database of their own from the real migrations, so a broken migration fails there first:
 
 ```sh
-TEST_DATABASE_URL="$DATABASE_URL" go test ./...
+TEST_DATABASE_URL='root:root@tcp(127.0.0.1:53316)/blog?parseTime=true' go test ./...
 ```

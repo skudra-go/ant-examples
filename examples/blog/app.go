@@ -6,10 +6,10 @@ import (
 	"log/slog"
 	"os"
 
-	_ "github.com/jackc/pgx/v5/stdlib" // the "pgx" database driver
+	_ "github.com/go-sql-driver/mysql" // the "mysql" database driver
 
 	"github.com/skudra-go/ant"
-	"github.com/skudra-go/ant/dialect/postgres"
+	"github.com/skudra-go/ant/dialect/mysql"
 	"github.com/skudra-go/ant/migrate"
 
 	"github.com/skudra-go/ant-examples/blog/migrations"
@@ -32,7 +32,7 @@ func New(ctx context.Context, config Config) (*App, error) {
 	// and mix up requests. A service that wants SaveChanges takes an ant.Session.
 	db, err := ant.Open[models.AppDB](
 		ctx,
-		postgres.Dialect,
+		mysql.Dialect,
 		config.DatabaseURL,
 		ant.WithLogger(log),
 	)
