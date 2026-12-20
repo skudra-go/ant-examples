@@ -309,8 +309,7 @@ func (s *Accounts) Import(
 	}
 
 	if err := session.SaveChanges(ctx); err != nil {
-		var invalid *ant.ValidationError
-		if errors.As(err, &invalid) {
+		if invalid, ok := errors.AsType[*ant.ValidationError](err); ok {
 			return 0, 0, fmt.Errorf("%w: %s %v", ErrInvalid, invalid.Field, invalid.Err)
 		}
 

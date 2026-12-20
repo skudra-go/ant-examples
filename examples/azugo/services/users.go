@@ -85,7 +85,7 @@ func (s *UserService) ImportUsers(ctx context.Context, in []NewUser) ([]*models.
 
 	for i, u := range in {
 		users[i] = &models.User{
-			Base:  models.Base{ID: ids.UUIDv7[uuid.UUID]()},
+			ID:    ids.UUIDv7[uuid.UUID](),
 			Name:  strings.TrimSpace(u.Name),
 			Email: models.NormalizeEmail(u.Email),
 		}
