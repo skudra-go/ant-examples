@@ -5,7 +5,7 @@ go 1.27
 require (
 	github.com/glebarez/go-sqlite v1.21.2
 	github.com/glebarez/sqlite v1.11.0
-	github.com/skudra-go/ant v0.8.1-0.20261220172240-7bbf99caa652
+	github.com/skudra-go/ant v0.8.1-0.20261220185039-6a3fe47e6f0f
 	gorm.io/gorm v1.25.12
 )
 
