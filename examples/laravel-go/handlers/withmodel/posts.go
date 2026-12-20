@@ -22,7 +22,7 @@ func Index(r *web.Request) *web.Response {
 	posts, err := model.Query[models.Post]().
 		WhereGe("votes", filters.MinVotes).
 		With("user").
-		WithQuery("comments", byID).
+		WithWhere("comments", byID).
 		OrderByDesc("votes").
 		OrderBy("id").
 		Paginate(r, r.Page(postinput.PerPage))
@@ -37,7 +37,7 @@ func Index(r *web.Request) *web.Response {
 func Show(r *web.Request) *web.Response {
 	post, err := model.Query[models.Post]().
 		With("user").
-		WithQuery("comments", byID).
+		WithWhere("comments", byID).
 		FromRoute(r, "post")
 	if err != nil {
 		return web.Fail(err)

@@ -35,6 +35,13 @@ type PostChanges struct {
 	Tags  []string
 }
 
+// PostFilter narrows a list of posts. An empty field leaves it out.
+type PostFilter struct {
+	Tag string
+	// Search finds text in a title or a body.
+	Search string
+}
+
 // detailed is the base of every query that returns a post to a caller. The
 // database counts comments, and authors and tags load in one batched query each,
 // so a page of posts costs the same as one post.
@@ -57,15 +64,22 @@ func (s *Posts) reload(ctx context.Context, id int64) (*models.Post, error) {
 	return post, translate(err)
 }
 
-// List returns a page of published posts, newest first, optionally with one tag.
+// List returns a page of published posts, newest first. The search text goes
+// into the query as it was typed, so a % in it means a percent sign.
 func (s *Posts) List(
 	ctx context.Context,
-	tag string,
+	filter PostFilter,
 	page, size int,
 ) (*ant.Page[models.Post], error) {
 	return s.published().
-		When(tag != "", func(q *ant.Query[models.Post]) *ant.Query[models.Post] {
-			return q.Where(ant.Has(&models.Posts.Tags, ant.Eq(&models.Tags.Name, tag)))
+		When(filter.Tag != "", func(q *ant.Query[models.Post]) *ant.Query[models.Post] {
+			return q.Where(ant.Has(&models.Posts.Tags, ant.Eq(&models.Tags.Name, filter.Tag)))
+		}).
+		When(filter.Search != "", func(q *ant.Query[models.Post]) *ant.Query[models.Post] {
+			return q.Where(ant.Or(
+				ant.IContains(&models.Posts.Title, filter.Search),
+				ant.IContains(&models.Posts.Body, filter.Search),
+			))
 		}).
 		Order(ant.Col(&models.Posts.PublishedAt).Desc()).
 		Page(ctx, page, size)
@@ -115,7 +129,7 @@ func (s *Posts) Create(ctx context.Context, input PostInput) (*models.Post, erro
 	})
 
 	switch {
-	case ant.IsUniqueViolation(err):
+	case ant.ConstraintName(err) == "posts_slug_key":
 		return nil, fmt.Errorf("%w: a post called %q", ErrConflict, slug)
 	case ant.IsForeignKeyViolation(err):
 		return nil, fmt.Errorf("%w: no user %d", ErrInvalid, input.AuthorID)

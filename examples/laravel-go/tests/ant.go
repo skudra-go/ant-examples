@@ -10,7 +10,6 @@ import (
 	"github.com/skudra-go/ant"
 	antpostgres "github.com/skudra-go/ant/dialect/postgres"
 	laravel "go.laravel.com"
-	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
 
@@ -19,63 +18,20 @@ import (
 	"app/models"
 )
 
-// Fixture is rows that ant wrote for one test. ant cannot join the test's
-// transaction (see FINDINGS.md), so they are committed, every client and
-// request sees them, and Fixture deletes them when the test ends.
+// Fixture is rows that ant wrote for one test, in the transaction
+// laraveltest.RefreshDatabase gives it, so they go when the test ends.
 type Fixture struct {
 	Users []*models.User
 	Posts []*models.Post
 }
 
-// NewSeeded is New with two authors, three posts and three comments that ant
-// committed. It registers their cleanup before New registers the client's, so
-// that the rows are deleted after the client's transaction has rolled back
-// and let go of its locks.
+// NewSeeded is New with two authors, three posts and three comments written by
+// ant. Every client and request of the test sees them.
 func NewSeeded(t testing.TB, with ...laraveltest.Option) (*laraveltest.Client, *Fixture) {
 	t.Helper()
 
-	var (
-		root    *models.AppDB
-		fixture = &Fixture{}
-		ctx     = context.Background()
-	)
-
-	// Registered before New's own cleanup, so it runs after it: once the
-	// client's transaction has rolled back and let go of its row locks.
-	t.Cleanup(func() {
-		if root == nil {
-			return
-		}
-
-		defer root.Close()
-
-		var ids []int64
-
-		for _, user := range fixture.Users {
-			ids = append(ids, user.ID)
-		}
-
-		// The users' posts and comments go with them, ON DELETE CASCADE.
-		_, err := root.Users.Where(ant.In(&models.Users.ID, ids...)).Delete(ctx)
-		if err != nil {
-			t.Error(err)
-		}
-	})
-
 	client := New(t, with...)
-
-	// A pool of its own on the test database: the client closes its pool in
-	// its cleanup, before this one runs.
-	var err error
-
-	root, err = ant.Open[models.AppDB](
-		ctx,
-		antpostgres.Dialect,
-		config.From(client.Context()).Database.URL,
-	)
-	if err != nil {
-		t.Fatal(err)
-	}
+	ctx := client.Context()
 
 	suffix := strings.NewReplacer("/", "-", " ", "-").Replace(t.Name())
 
@@ -97,12 +53,10 @@ func NewSeeded(t testing.TB, with ...laraveltest.Option) (*laraveltest.Client, *
 		{Title: "Quiet", Body: "Third", Votes: 1},
 	}
 
-	err = root.Tx(ctx, func(tx *models.AppDB) error {
+	err := antlaravel.DB[models.AppDB](ctx).Tx(ctx, func(tx *models.AppDB) error {
 		if err := tx.Users.Insert(ctx, taylor, ada); err != nil {
 			return err
 		}
-
-		fixture.Users = []*models.User{taylor, ada}
 
 		posts[0].UserID = taylor.ID
 		posts[1].UserID = ada.ID
@@ -120,14 +74,13 @@ func NewSeeded(t testing.TB, with ...laraveltest.Option) (*laraveltest.Client, *
 		)
 	})
 	if err != nil {
-		fixture.Users = nil
-
 		t.Fatal(err)
 	}
 
-	fixture.Posts = posts
-
-	return client, fixture
+	return client, &Fixture{
+		Users: []*models.User{taylor, ada},
+		Posts: posts,
+	}
 }
 
 // Queries records the SQL that each library sends during a test.

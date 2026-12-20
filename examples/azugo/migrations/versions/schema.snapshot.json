@@ -1,15 +1,14 @@
 {
   "format": 1,
   "dialect": "postgres",
-  "latest": "0002_projects_and_tasks",
+  "latest": "0003_drop_membership_key_default",
   "tables": [
     {
       "name": "memberships",
       "columns": [
         {
           "name": "id",
-          "type": "uuid",
-          "default": "gen_random_uuid()"
+          "type": "uuid"
         },
         {
           "name": "created_at",

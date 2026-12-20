@@ -3,14 +3,11 @@ package router
 import (
 	"errors"
 	"net/http"
-	"reflect"
-	"strings"
 
 	"azugo.io/azugo"
 	"github.com/google/uuid"
 
 	"github.com/skudra-go/ant"
-	"github.com/skudra-go/ant-examples/playground/models"
 	"github.com/skudra-go/ant-examples/playground/services"
 )
 
@@ -27,9 +24,8 @@ func fail(ctx *azugo.Context, err error) {
 		messages := map[string]string{}
 
 		for _, f := range fields {
-			name := jsonName(f.Model, f.Field)
-			if _, seen := messages[name]; !seen {
-				messages[name] = f.Err.Error()
+			if _, seen := messages[f.Field]; !seen {
+				messages[f.Field] = f.Err.Error()
 			}
 		}
 
@@ -70,33 +66,4 @@ func pathID(ctx *azugo.Context, name string) (uuid.UUID, bool) {
 	}
 
 	return id, true
-}
-
-// modelTypes holds the models a field rule can name, by the type name ValidationError gives.
-var modelTypes = map[string]reflect.Type{
-	"User":       reflect.TypeFor[models.User](),
-	"Project":    reflect.TypeFor[models.Project](),
-	"Task":       reflect.TypeFor[models.Task](),
-	"Membership": reflect.TypeFor[models.Membership](),
-}
-
-// jsonName turns the Go field a rule names into the key the client sent, so
-// {"errors":{"email":...}} matches the body's "email" rather than Go's "Email".
-func jsonName(model, field string) string {
-	t, ok := modelTypes[model]
-	if !ok {
-		return field
-	}
-
-	f, ok := t.FieldByName(field)
-	if !ok {
-		return field
-	}
-
-	name, _, _ := strings.Cut(f.Tag.Get("json"), ",")
-	if name == "" || name == "-" {
-		return field
-	}
-
-	return name
 }

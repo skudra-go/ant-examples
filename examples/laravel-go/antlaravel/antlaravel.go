@@ -17,9 +17,8 @@
 //		return web.Fail(err)
 //	}
 //
-// What it cannot do is join a db.Transaction: Laravel keeps the transaction's
-// *sql.Tx to itself, so ant's writes inside one commit on their own. See
-// FINDINGS.md.
+// Inside a db.Transaction, DB joins it: what ant writes commits and rolls back
+// with what Laravel's models write.
 package antlaravel
 
 import (
@@ -53,6 +52,9 @@ type Package[DB any] struct {
 	// each pool it asks about.
 	session func(context.Context, *sql.DB) (*DB, error)
 
+	// joined gives each db.Transaction the request's session, running in it.
+	joined func(context.Context, *db.DB) (*DB, error)
+
 	mu    sync.Mutex
 	roots map[*sql.DB]*DB
 }
@@ -74,6 +76,15 @@ func New[DB any](d dialect.Dialect, migrations fs.FS, options ...ant.Option) *Pa
 		}
 
 		return ant.Session(root), nil
+	})
+
+	p.joined = laravel.OnceFor(func(ctx context.Context, tx *db.DB) (*DB, error) {
+		session, err := p.session(ctx, tx.Pool())
+		if err != nil {
+			return nil, err
+		}
+
+		return ant.UseExecutor(session, &transaction{outer: tx})
 	})
 
 	return p
@@ -146,14 +157,29 @@ func (p *Package[DB]) root(pool *sql.DB) (*DB, error) {
 
 // DB returns the ant session of ctx's request, job attempt or command: the
 // same one on every call, so that SaveChanges saves what the handler loaded.
-// It runs on the pool of ctx's connection (db.Connection picks another), but
-// outside any db.Transaction ctx is in. A session serves one goroutine at a
-// time, and r.Background work shares the request's, so give such work a
-// session of its own with ant.Session.
+// It runs on the pool of ctx's connection (db.Connection picks another), and
+// inside the db.Transaction ctx is in, if any: pass the callback's ctx.
+//
+// Laravel ends that transaction, and ant does not see it roll back, so after a
+// rollback load again what ant saved in it. A session serves one goroutine at a
+// time, and r.Background work shares the request's, so give such work a session
+// of its own with ant.Session.
 func DB[DB any](ctx context.Context) *DB {
 	p := laravel.ServicesOf[*Package[DB]](ctx)
 
-	session, err := p.session(ctx, db.From(ctx).Pool())
+	conn := db.From(ctx)
+
+	var (
+		session *DB
+		err     error
+	)
+
+	if conn.InTransaction() {
+		session, err = p.joined(ctx, conn)
+	} else {
+		session, err = p.session(ctx, conn.Pool())
+	}
+
 	if err != nil {
 		// As laravel.ServicesOf does, panic on a setup mistake rather than make
 		// every handler check for it.

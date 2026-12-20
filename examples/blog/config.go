@@ -12,7 +12,8 @@ import (
 // Config is everything that changes between environments. Nothing else reads the
 // environment, so this file is the full list of what a deployment must set.
 type Config struct {
-	// DatabaseURL is the PostgreSQL connection string. Required.
+	// DatabaseURL is the MySQL connection string, in the driver's form:
+	// user:password@tcp(host:port)/database?parseTime=true. Required.
 	DatabaseURL string
 	// AdminToken guards the endpoints that write. Required.
 	AdminToken string

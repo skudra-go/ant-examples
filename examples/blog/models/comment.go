@@ -16,5 +16,6 @@ type Comment struct {
 
 // Configure says what the struct cannot.
 func (Comment) Configure(b *ant.ModelBuilder[Comment]) {
+	b.Column(&Comments.Body).Type("text")
 	b.Check("comments_body_present", "body <> ''")
 }

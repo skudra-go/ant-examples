@@ -30,7 +30,12 @@ func number(r *http.Request, name string, fallback int) int {
 func (p postRoutes) list(w http.ResponseWriter, r *http.Request) {
 	size := min(number(r, "size", defaultPageSize), largestPageSize)
 
-	page, err := p.posts.List(r.Context(), r.URL.Query().Get("tag"), number(r, "page", 1), size)
+	filter := services.PostFilter{
+		Tag:    r.URL.Query().Get("tag"),
+		Search: r.URL.Query().Get("q"),
+	}
+
+	page, err := p.posts.List(r.Context(), filter, number(r, "page", 1), size)
 	if err != nil {
 		fail(w, err)
 

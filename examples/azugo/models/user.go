@@ -24,17 +24,12 @@ func (u *User) Configure(b *ant.ModelBuilder[User]) {
 
 // BeforeInsert stores the email in lower case, because PostgreSQL's unique index
 // compares text by case: Ann@example.com and ann@example.com would both be
-// accepted. It hides Base's BeforeInsert, so it calls it first, or the user
-// would be refused with ant.ErrZeroKey.
+// accepted.
 //
 // Field rules run before this hook, so validate.Email sees the email as given,
 // spaces and all: services.CreateUser normalizes it before the write. The hook
 // covers the other writes of a User, such as a session's SaveChanges.
-func (u *User) BeforeInsert(ctx context.Context) error {
-	if err := u.Base.BeforeInsert(ctx); err != nil {
-		return err
-	}
-
+func (u *User) BeforeInsert(context.Context) error {
 	u.Email = NormalizeEmail(u.Email)
 
 	return nil

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "dialect": "postgres",
+  "dialect": "mysql",
   "latest": "0005_index_published_posts",
   "tables": [
     {
@@ -13,11 +13,11 @@
         },
         {
           "name": "created_at",
-          "type": "timestamptz"
+          "type": "datetime(6)"
         },
         {
           "name": "updated_at",
-          "type": "timestamptz"
+          "type": "datetime(6)"
         },
         {
           "name": "post_id",
@@ -25,7 +25,7 @@
         },
         {
           "name": "author_name",
-          "type": "text"
+          "type": "varchar(255)"
         },
         {
           "name": "body",
@@ -132,11 +132,11 @@
         },
         {
           "name": "created_at",
-          "type": "timestamptz"
+          "type": "datetime(6)"
         },
         {
           "name": "updated_at",
-          "type": "timestamptz"
+          "type": "datetime(6)"
         },
         {
           "name": "author_id",
@@ -144,24 +144,24 @@
         },
         {
           "name": "title",
-          "type": "text"
+          "type": "varchar(255)"
         },
         {
           "name": "slug",
-          "type": "text"
+          "type": "varchar(255)"
         },
         {
           "name": "body",
-          "type": "text"
+          "type": "longtext"
         },
         {
           "name": "published_at",
-          "type": "timestamptz",
+          "type": "datetime(6)",
           "nullable": true
         },
         {
           "name": "deleted_at",
-          "type": "timestamptz",
+          "type": "datetime(6)",
           "nullable": true
         }
       ],
@@ -192,11 +192,12 @@
           "name": "posts_published_idx",
           "parts": [
             {
-              "column": "published_at",
-              "desc": true
+              "column": "deleted_at"
+            },
+            {
+              "column": "published_at"
             }
-          ],
-          "where": "deleted_at IS NULL"
+          ]
         }
       ],
       "foreignKeys": [
@@ -222,7 +223,7 @@
         },
         {
           "name": "name",
-          "type": "text"
+          "type": "varchar(255)"
         }
       ],
       "primaryKey": {
@@ -250,23 +251,23 @@
         },
         {
           "name": "created_at",
-          "type": "timestamptz"
+          "type": "datetime(6)"
         },
         {
           "name": "updated_at",
-          "type": "timestamptz"
+          "type": "datetime(6)"
         },
         {
           "name": "name",
-          "type": "text"
+          "type": "varchar(255)"
         },
         {
           "name": "email",
-          "type": "text"
+          "type": "varchar(255)"
         },
         {
           "name": "about",
-          "type": "text",
+          "type": "varchar(255)",
           "nullable": true
         }
       ],

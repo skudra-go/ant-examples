@@ -1,35 +1,32 @@
 package models
 
 import (
-	"context"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/skudra-go/ant"
 	"github.com/skudra-go/ant/ids"
 )
 
 // Base is embedded by every model. Its key is a uuid.UUID, a uuid column on
-// PostgreSQL, and its BeforeInsert fills a zero key with a version 7 UUID, so no
-// model needs a Configure for its key. CreatedAt and UpdatedAt are stamped by
-// ant, by their names.
-//
-// The hook covers Insert, SaveChanges and Upsert. InsertMany and InsertFrom run
-// no hooks: InsertMany refuses a zero key with ant.ErrZeroKey, and InsertFrom
-// leaves the key to the column's default, so a model written that way needs one
-// (see Membership). A model with a BeforeInsert of its own hides this one, and
-// must call it (see User).
+// PostgreSQL. CreatedAt and UpdatedAt are stamped by ant, by their names.
 type Base struct {
 	ID        uuid.UUID `json:"id"`
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
-// BeforeInsert gives a new row a version 7 UUID, unless it has a key already.
-// Version 7 sorts by time, so new rows land at the end of the key's index.
-func (b *Base) BeforeInsert(context.Context) error {
-	if b.ID == uuid.Nil {
-		b.ID = ids.UUIDv7[uuid.UUID]()
-	}
+// Bases is the probe for Base, which only Base's own Configure uses.
+var Bases = ant.Fields[Base]()
 
-	return nil
+// Configure gives every model that embeds Base a version 7 UUID for a key, filled
+// in Go when it is zero. ant runs it on each of them, and a model's own Configure
+// runs after it. Version 7 sorts by time, so new rows land at the end of the key's
+// index.
+//
+// Insert, SaveChanges, Upsert and InsertMany all fill the key. InsertFrom copies
+// rows inside the database, where no Go runs, so it maps the key to an expression
+// (see services.ProjectService.AddEveryone).
+func (Base) Configure(b *ant.ModelBuilder[Base]) {
+	ant.GenerateKey(b, &Bases.ID, ids.UUIDv7[uuid.UUID])
 }

@@ -1,7 +1,7 @@
 # antfmt lives in the ant checkout next to this repository.
-EXAMPLES := examples/hello examples/blog examples/audit examples/ledger examples/pagila examples/listmonk examples/azugo examples/laravel-go
+EXAMPLES := starter examples/hello examples/catalog examples/blog examples/audit examples/ledger examples/pagila examples/listmonk examples/azugo examples/laravel-go examples/conduit examples/gorm-to-ant/before examples/gorm-to-ant/after examples/dialect-parts
 
-.PHONY: fmt lint
+.PHONY: fmt lint bump
 
 # fmt lays the code out, in two rounds because one tool's line breaks can give the
 # other something to do. lint fails on anything fmt would change.
@@ -14,3 +14,12 @@ fmt:
 lint:
 	go run -C ../ant/tools/antfmt . -l $(CURDIR)
 	@for example in $(EXAMPLES); do (cd $$example && go vet ./... && golangci-lint run ./...) || exit 1; done
+
+# bump moves every example to one ant version: make bump VERSION=v0.9.0.
+bump:
+	@test -n "$(VERSION)" || { echo "say which: make bump VERSION=v0.9.0"; exit 1; }
+	@for example in $(EXAMPLES); do \
+		grep -q skudra-go/ant' ' $$example/go.mod || continue; \
+		echo $$example; \
+		(cd $$example && go get github.com/skudra-go/ant@$(VERSION) && go mod tidy && go vet ./...) || exit 1; \
+	done

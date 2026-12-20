@@ -1,0 +1,3 @@
+# A local go.work builds an example against an ant checkout: see the README.
+go.work
+go.work.sum

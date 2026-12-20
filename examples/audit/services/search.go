@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/skudra-go/ant"
-	"github.com/skudra-go/ant/dialect/postgres"
 
 	"github.com/skudra-go/ant-examples/audit/models"
 )
@@ -73,7 +72,7 @@ func (s *Search) query(f Filter) *ant.Query[models.Event] {
 			)
 		}).
 		When(len(f.Meta) > 0, func(q q) q {
-			return q.Where(postgres.JSONContains(&models.Events.Metadata, f.Meta))
+			return q.Where(ant.JSONContains(&models.Events.Metadata, f.Meta))
 		})
 }
 

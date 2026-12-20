@@ -30,8 +30,12 @@ type Post struct {
 
 // Configure says what the struct cannot.
 func (Post) Configure(b *ant.ModelBuilder[Post]) {
+	// A string is a varchar(255) on MySQL unless the model says otherwise.
+	b.Column(&Posts.Body).Type("longtext")
+
 	b.BelongsTo(&Posts.Author).ForeignKey(&Posts.AuthorID)
 	b.HasMany(&Posts.Comments).OnDelete(ant.Cascade)
 	b.ManyToMany(&Posts.Tags).Through("post_tags")
-	b.Index(&Posts.PublishedAt).Desc().Where("deleted_at IS NULL").Name("posts_published_idx")
+	// MySQL has no partial index, so the condition every listing carries leads the key.
+	b.Index(&Posts.DeletedAt).And(&Posts.PublishedAt).Name("posts_published_idx")
 }

@@ -10,7 +10,7 @@ import (
 )
 
 // sides are the two route prefixes: Laravel's model package and ant. Every
-// test here runs against both, with the same rows, which ant committed (see
+// test here runs against both, with the same rows, which ant wrote (see
 // tests.NewSeeded).
 var sides = []string{"model", "ant"}
 
