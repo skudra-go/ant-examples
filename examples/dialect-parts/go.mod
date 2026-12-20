@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/google/uuid v1.6.0
-	github.com/skudra-go/ant v0.0.0
+	github.com/skudra-go/ant v0.8.1-0.20261220170742-f5c28eebd49f
 	modernc.org/sqlite v1.64.0
 )
 
@@ -22,4 +22,3 @@ require (
 // This example needs migration support made of parts, which is not released
 // yet, so it builds against a checkout beside this repository. Once ant is
 // tagged with it, delete this line and require the tag.
-replace github.com/skudra-go/ant => ../../../ant

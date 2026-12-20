@@ -3,8 +3,8 @@ module github.com/skudra-go/ant-examples/examples/hello
 go 1.27
 
 require (
-	github.com/skudra-go/ant v0.6.0
-	modernc.org/sqlite v1.62.0
+	github.com/skudra-go/ant v0.8.1-0.20261220170742-f5c28eebd49f
+	modernc.org/sqlite v1.64.0
 )
 
 require (
