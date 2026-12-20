@@ -36,7 +36,3 @@ The application and the migrate program both get it with `ant.WithMigrations(m)`
 ```sh
 go test ./...
 ```
-
-## ant version
-
-It needs migration support made of parts, which is not released yet, so `go.mod` builds against an ant checkout beside this repository (`replace github.com/skudra-go/ant => ../../../ant`). Once ant is tagged with it, the `replace` goes.

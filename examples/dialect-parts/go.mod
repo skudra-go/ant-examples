@@ -18,7 +18,3 @@ require (
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.12.1 // indirect
 )
-
-// This example needs migration support made of parts, which is not released
-// yet, so it builds against a checkout beside this repository. Once ant is
-// tagged with it, delete this line and require the tag.
