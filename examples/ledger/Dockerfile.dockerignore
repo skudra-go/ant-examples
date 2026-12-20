@@ -1,3 +1,6 @@
 **/.git
 **/*.test
 **/*.out
+# A local go.work points at an ant checkout the image does not have.
+go.work
+go.work.sum

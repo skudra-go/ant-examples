@@ -1,8 +1,8 @@
 # ant-examples
 
-Small, runnable projects that show how the [ant](https://github.com/skudra-go/ant) ORM is used in practice.
+Runnable projects built on [ant](https://github.com/skudra-go/ant), the typed Go ORM: a one-file start on SQLite, a blog API, an audit service, a multi-tenant ledger, a sample database adopted as it is, part of a real application ported, and a web service.
 
-ant is a Go ORM. Models are plain structs, queries are checked by the compiler, and there is no code generation step. Columns are referenced through field pointers such as `&Users.Age` instead of strings, changes are saved through `SaveChanges`, and schema changes are generated from your structs as plain SQL files that you own. hello and dialect-parts run on SQLite with nothing to install. The others run on PostgreSQL in Docker.
+In ant, models are plain structs, queries are checked by the compiler, and there is no code generation step. Columns are field pointers such as `&Users.Age` instead of strings, changes are saved through `SaveChanges`, and schema changes are written from your structs as plain SQL files that you own. hello runs on SQLite with nothing to install. The others need PostgreSQL, and blog, audit and ledger bring their own in Docker.
 
 ```go
 adults, err := db.Users.
@@ -30,12 +30,10 @@ adults, err := db.Users.
 
 ## Run one
 
-**hello** needs only Go:
+hello needs only Go:
 
 ```sh
-git clone https://github.com/skudra-go/ant-examples
-cd ant-examples/examples/hello
-go run .
+go run github.com/skudra-go/ant-examples/examples/hello@latest
 ```
 
 ```text
@@ -44,23 +42,21 @@ Alice is 30 and has 2 posts
 Happy birthday, Alice
 ```
 
-The first run takes about 30 seconds, mostly compiling the SQLite driver. Data goes to `hello.db`; delete it to start over.
+The first run takes about 30 seconds, mostly compiling the SQLite driver. Data goes to `hello.db` in the current folder; delete it to start over. To change the program, clone this repository and run `go run .` in `examples/hello`.
 
-**blog, audit and ledger** build against an ant checkout next to this repository, so clone both:
+blog, audit and ledger need Docker:
 
 ```sh
-mkdir skudra-go && cd skudra-go
-git clone https://github.com/skudra-go/ant
 git clone https://github.com/skudra-go/ant-examples
 cd ant-examples/examples/blog   # or audit, or ledger
 docker compose up --build
 ```
 
-This starts PostgreSQL, runs the migrations, loads demo data and serves the API on port 8080 (blog), 8081 (audit) or 8082 (ledger). Each example's README lists requests to try.
+This starts PostgreSQL, runs the migrations, loads demo data and serves the API on port 8080 (blog), 8081 (audit) or 8082 (ledger). Each example's README lists requests to try. pagila, listmonk and azugo say in their READMEs what they need.
 
-## Which situation are you in?
+## Where to start
 
-**Trying ant for the first time.** Run [hello](examples/hello/), then change it.
+[Choose your path](https://skudra.net/choose-your-path) on the docs site matches each situation to an example and to the pages to read first.
 
 **A new project.** Start from the [starter](starter/), which `gonew` copies under your own module path:
 
@@ -80,12 +76,12 @@ For a larger one, read the [blog](examples/blog/). Its README explains the folde
 
 ## Building against a local ant
 
-blog, audit and ledger use the ant checkout next to this repository, which also lets you try them against unreleased changes:
+Each example requires an ant release in its `go.mod`. To try one against an ant checkout, unreleased changes included, clone ant next to this repository and add a `go.work` here, which git ignores:
 
-```text
-skudra-go/
-├── ant/
-└── ant-examples/
+```sh
+go work init ./examples/blog ../ant   # or any other example
 ```
 
-You need Go 1.27 or later to work on an example outside Docker. To change one, `make fmt` lays out the code, and `make lint` checks it. Both need [golangci-lint](https://golangci-lint.run) v2.
+`go run`, `go build` and `go test` in that example then use the checkout. Docker builds leave `go.work` out and use the release. Delete `go.work` to go back.
+
+You need Go 1.27 or later to work on an example outside Docker. To change one, `make fmt` lays out the code, and `make lint` checks it. Both need [golangci-lint](https://golangci-lint.run) v2 and the ant checkout next to this repository, for antfmt.
