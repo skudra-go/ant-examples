@@ -1,6 +1,6 @@
 # Laravel Go with ant
 
-A small Laravel Go app (go.laravel.com v0.2.0, made with `laravel new --go`) that serves the same posts API twice: once with Laravel's own `model` package and once with [ant](https://github.com/skudra-go/ant) v0.9.0, a typed ORM for Go. Both sides share one database, one set of model structs, Laravel's validation and Laravel's paginator, and they answer with the same JSON.
+A small Laravel Go app (go.laravel.com v0.4.0, made with `laravel new --go`) that serves the same posts API twice: once with Laravel's own `model` package and once with [ant](https://github.com/skudra-go/ant) v0.9.0, a typed ORM for Go. Both sides share one database, one set of model structs, Laravel's validation and Laravel's paginator, and they answer with the same JSON.
 
 This is a proof of concept written for the Laravel Go team.
 
@@ -14,7 +14,7 @@ With `model`:
 posts, err := model.Query[models.Post]().
 	WhereGe("votes", filters.MinVotes).
 	With("user").
-	WithQuery("comments", byID).
+	WithWhere("comments", byID).
 	OrderByDesc("votes").
 	OrderBy("id").
 	Paginate(r, r.Page(postinput.PerPage))
@@ -127,7 +127,7 @@ The `users` table stays Laravel's: `models/ant.go` excludes it from ant's migrat
 
 ## How the adapter works
 
-`antlaravel/` is about 240 lines of code.
+`antlaravel/` is about 300 lines of code.
 
 - It is a Laravel `Package`, installed in `bootstrap/app.go` with `antlaravel.New[models.AppDB](antpostgres.Dialect, antfiles.Files)`. `Register` checks the models (a model ant cannot map stops the app at startup) and adds the commands and migrations.
 - ant runs on Laravel's own connection pool, `db.From(ctx).Pool()`, through `ant.Wrap`. There is one ant root per pool, so `db.Connection` picks the pool as usual, and it is never closed, because closing it would close Laravel's pool.
@@ -137,7 +137,7 @@ The `users` table stays Laravel's: `models/ant.go` excludes it from ant's migrat
 
 ## The gaps
 
-- Inside a `db.Transaction`, `antlaravel.DB(ctx)` joins it, through `ant.UseExecutor`, so both libraries' writes commit or roll back together. But ant cannot see Laravel end the transaction: after a rollback, load again what the session saved in it. `TestAntJoinsLaravelTransactions` shows the rollback.
+- Inside a `db.Transaction`, `antlaravel.DB(ctx)` joins it, through `ant.UseExecutor`, so both libraries' writes commit or roll back together. But ant cannot see Laravel end the transaction: after a rollback, load again what the session saved in it. `TestAntJoinsLaravelTransactions` shows the rollback. ant's own `Tx` inside is a nested Laravel transaction, so Laravel queries in it need to wait until it ends.
 - The migration files here are for PostgreSQL. ant writes them for MySQL, MariaDB, SQLite and SQL Server too.
 - The two libraries think differently. `model` is active record: you save or update a model. ant is a unit of work: a session tracks what it loaded and `SaveChanges` writes it. Teams would have to learn both, and an app that mixes them needs a rule for which one writes what.
 - Laravel reads `timestamptz` columns in the local time zone (a bug, we think: FINDINGS.md, Laravel item 3). ant's are `timestamptz` and Laravel's `Timestamps()` columns are not, so the same instant can render as `+02:00` from one side and `Z` from the other.

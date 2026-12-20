@@ -1,6 +1,6 @@
 # Findings
 
-What building this example showed about connecting a second data library to Laravel Go (go.laravel.com v0.2.0) and about ant (first v0.6.0, now v0.9.0). Each item says where in the code it comes from. Nothing in either library was changed; the suggestions are only suggestions.
+What building this example showed about connecting a second data library to Laravel Go and about ant. It began on go.laravel.com v0.2.0 and ant v0.6.0, which the file and line references are to, and now runs on v0.4.0 and v0.9.0. Each item says where in the code it comes from. Nothing in either library was changed; the suggestions are only suggestions.
 
 ## Laravel Go
 
@@ -8,9 +8,11 @@ What building this example showed about connecting a second data library to Lara
 
 A transaction keeps its `*sql.Tx` in an unexported field (`db/tx.go:244`), so a library that needs one cannot join it. At first ant was such a library, and what it wrote inside `db.Transaction` committed even when the transaction rolled back.
 
-ant v0.9.0 closed this from its side with `ant.UseExecutor`, which takes any value with `ExecContext` and `QueryContext`. `db.From(ctx)` has both (`db/db.go:622` and `:677`), so `antlaravel.DB(ctx)` inside a `db.Transaction` runs in it, and keeps Laravel's lock, query listener and log. `TestAntJoinsLaravelTransactions` in `tests/feature/demos_test.go` writes with both libraries and rolls both back. It runs with the `StatementSavepoints: true` that Laravel sets under test (`laraveltest/database.go:177`), and ant's own savepoints work beside Laravel's.
+ant v0.9.0 closed this from its side with `ant.UseExecutor`, which takes any value with `ExecContext` and `QueryContext`. `db.From(ctx)` has both (`db/db.go:622` and `:677`), so `antlaravel.DB(ctx)` inside a `db.Transaction` runs in it, and keeps Laravel's lock, query listener and log. `TestAntJoinsLaravelTransactions` in `tests/feature/demos_test.go` writes with both libraries and rolls both back.
 
-What remains is that ant cannot see Laravel's transaction end. Its observers, which wait for a commit, don't run, and after a rollback the session still takes what it saved as saved.
+Savepoints need care. Laravel sets `StatementSavepoints: true` under test, which puts each statement of the outermost transaction in a savepoint. Since v0.4.0 it releases the previous one before the next statement, and on PostgreSQL that destroys every savepoint opened after it, ant's included. So `antlaravel/transaction.go` turns each savepoint ant asks for into a nested Laravel transaction (`Begin`, `Commit`, `Rollback`). `TestAntSavepointsInLaravelTransactions` covers it. While ant has one open, a Laravel query on the outer transaction returns `db.ErrSavepointOpen`, as inside any nested `db.Transaction`. A library that sends `SAVEPOINT` as a plain statement through `*db.DB` breaks in tests only, which is hard to diagnose, so Laravel's docs could mention it.
+
+What remains is that ant cannot see Laravel's transaction end. Its observers, which wait for a commit, don't run, and after a rollback the session still takes what it saved as saved. Laravel v0.4.0 has `db.ObserveTransaction`, which reports the outcome to another goroutine, but ant has no way to take that outcome yet.
 
 ### 2. Test isolation reaches a second library too
 

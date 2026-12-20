@@ -84,7 +84,7 @@ func New[DB any](d dialect.Dialect, migrations fs.FS, options ...ant.Option) *Pa
 			return nil, err
 		}
 
-		return ant.UseExecutor(session, tx)
+		return ant.UseExecutor(session, &transaction{outer: tx})
 	})
 
 	return p

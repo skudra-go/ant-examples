@@ -14,6 +14,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/skudra-go/ant"
 	"go.laravel.com/db"
+	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
 
 	"app/antlaravel"
@@ -306,4 +307,87 @@ func TestAntJoinsLaravelTransactions(t *testing.T) {
 
 	client.AssertDatabaseMissing("posts", db.Values{"title": "by model"})
 	client.AssertDatabaseMissing("posts", db.Values{"title": "by ant"})
+}
+
+// TestAntSavepointsInLaravelTransactions rolls back an ant Tx and a failed
+// SaveChanges inside a db.Transaction, which then goes on with both libraries.
+// The test's own transaction, where Laravel guards each statement with a
+// savepoint, is one case, and a db.Transaction in it is the other.
+func TestAntSavepointsInLaravelTransactions(t *testing.T) {
+	check := func(t *testing.T, ctx context.Context, author *models.User) {
+		t.Helper()
+
+		antDB := antlaravel.DB[models.AppDB](ctx)
+		rollBack := errors.New("roll back")
+
+		err := antDB.Tx(ctx, func(tx *models.AppDB) error {
+			if err := tx.Posts.Insert(
+				ctx,
+				&models.Post{UserID: author.ID, Title: "undone", Body: "-"},
+			); err != nil {
+				return err
+			}
+
+			return rollBack
+		})
+		if !errors.Is(err, rollBack) {
+			t.Fatalf("want ant's Tx to roll back, got %v", err)
+		}
+
+		orphan := &models.Post{UserID: -1, Title: "orphan", Body: "-"}
+
+		if err := ant.Add(ctx, antDB, orphan); err != nil {
+			t.Fatal(err)
+		}
+
+		if err := antDB.SaveChanges(ctx); !ant.IsForeignKeyViolation(err) {
+			t.Fatalf("want a foreign key violation, got %v", err)
+		}
+
+		if err := ant.Detach(ctx, antDB, orphan); err != nil {
+			t.Fatal(err)
+		}
+
+		if err := model.Create(
+			ctx,
+			&models.Post{UserID: author.ID, Title: "by model", Body: "-"},
+		); err != nil {
+			t.Fatal(err)
+		}
+
+		if err := antDB.Posts.Insert(
+			ctx,
+			&models.Post{UserID: author.ID, Title: "by ant", Body: "-"},
+		); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	assert := func(client *laraveltest.Client) {
+		client.AssertDatabaseHas("posts", db.Values{"title": "by model"})
+		client.AssertDatabaseHas("posts", db.Values{"title": "by ant"})
+		client.AssertDatabaseMissing("posts", db.Values{"title": "undone"})
+		client.AssertDatabaseMissing("posts", db.Values{"title": "orphan"})
+	}
+
+	t.Run("in the test's transaction", func(t *testing.T) {
+		client, fixture := tests.NewSeeded(t)
+		check(t, client.Context(), fixture.Users[0])
+		assert(client)
+	})
+
+	t.Run("in a db.Transaction", func(t *testing.T) {
+		client, fixture := tests.NewSeeded(t)
+
+		err := db.Transaction(client.Context(), func(ctx context.Context) error {
+			check(t, ctx, fixture.Users[0])
+
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		assert(client)
+	})
 }
