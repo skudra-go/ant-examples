@@ -1,6 +1,6 @@
 # Findings
 
-What building this example showed about connecting a second data library to Laravel Go and about ant. It began on go.laravel.com v0.2.0 and ant v0.6.0, which the file and line references are to, and now runs on v0.4.0 and v0.9.0. Each item says where in the code it comes from. Nothing in either library was changed; the suggestions are only suggestions.
+What building this example showed about connecting a second data library to Laravel Go and about ant. It began on go.laravel.com v0.2.0 and ant v0.6.0, which the file and line references are to, and now runs on v0.4.0 and v0.10.0. Each item says where in the code it comes from. Nothing in either library was changed; the suggestions are only suggestions.
 
 ## Laravel Go
 

@@ -121,7 +121,7 @@ The same as the [blog](../blog/README.md#layout), with `cmd/worker` beside `cmd/
 
 ```sh
 docker compose up -d db
-TEST_DATABASE_URL='postgres://ledger:ledger@localhost:55442/ledger?sslmode=disable' go test ./...
+TEST_DATABASE_URL='postgres://ledger:ledger@localhost:15442/ledger?sslmode=disable' go test ./...
 ```
 
 They run on a schema built by the real migrations, and cover racing transfers, rules enforced past Go, tenant isolation, workers sharing the outbox, and repeatable imports. [`anttest.NewFactory`](services/services_test.go) makes the accounts.

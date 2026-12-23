@@ -7,10 +7,10 @@ A JSON API for a blog, built on the ant ORM, in Go 1.27, on MySQL 8. The README 
 ```sh
 docker compose up --build                 # run everything
 docker compose up -d db                   # just the database
-export DATABASE_URL='blog:blog@tcp(127.0.0.1:53316)/blog?parseTime=true'
+export DATABASE_URL='blog:blog@tcp(127.0.0.1:13316)/blog?parseTime=true'
 
 go build ./... && go vet ./...
-TEST_DATABASE_URL='root:root@tcp(127.0.0.1:53316)/blog?parseTime=true' go test ./...
+TEST_DATABASE_URL='root:root@tcp(127.0.0.1:13316)/blog?parseTime=true' go test ./...
 
 go run ./cmd/migrate diff <name>          # after changing a struct
 go run ./cmd/migrate up

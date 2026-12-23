@@ -7,7 +7,7 @@ A double-entry ledger API on the ant ORM, in Go 1.27. The README explains the de
 ```sh
 docker compose up --build                 # run everything
 docker compose up -d db                   # just the database
-export DATABASE_URL='postgres://ledger:ledger@localhost:55442/ledger?sslmode=disable'
+export DATABASE_URL='postgres://ledger:ledger@localhost:15442/ledger?sslmode=disable'
 
 go build ./... && go vet ./...
 TEST_DATABASE_URL="$DATABASE_URL" go test ./...

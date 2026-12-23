@@ -7,13 +7,13 @@ Start a project from it with [gonew](https://go.dev/blog/gonew), giving your own
 ```sh
 go run golang.org/x/tools/cmd/gonew@latest github.com/skudra-go/ant-examples/starter example.com/myapp
 cd myapp
-docker compose up -d --wait   # PostgreSQL on 127.0.0.1:55432
+docker compose up -d --wait   # PostgreSQL on 127.0.0.1:15432
 make migrate                  # apply migrations/versions/0001_init.up.sql
 make test
 make run                      # the API on :8080
 ```
 
-It needs Go 1.27 and Docker. If port 55432 is taken, pick another for both: `DB_PORT=55433 docker compose up -d --wait`, then `DB_PORT=55433 make migrate`. Set `DATABASE_URL` to use a PostgreSQL you already run.
+It needs Go 1.27 and Docker. If port 15432 is taken, pick another for both: `DB_PORT=15433 docker compose up -d --wait`, then `DB_PORT=15433 make migrate`. Set `DATABASE_URL` to use a PostgreSQL you already run.
 
 ## Try it
 

@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/google/uuid v1.6.0
-	github.com/skudra-go/ant v0.9.0
+	github.com/skudra-go/ant v0.10.0
 	modernc.org/sqlite v1.64.0
 )
 

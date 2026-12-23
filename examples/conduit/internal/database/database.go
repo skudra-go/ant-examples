@@ -19,7 +19,7 @@ import (
 )
 
 // DefaultDSN is the PostgreSQL that docker-compose.yml starts.
-const DefaultDSN = "postgres://conduit:conduit@127.0.0.1:55444/conduit?sslmode=disable"
+const DefaultDSN = "postgres://conduit:conduit@127.0.0.1:15444/conduit?sslmode=disable"
 
 // Open connects once for the whole process. The returned context does not
 // track changes: share it between requests, and take ant.Session(db) per

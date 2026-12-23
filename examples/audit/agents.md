@@ -7,7 +7,7 @@ An audit log API on the ant ORM, in Go 1.27, with tables partitioned by month. T
 ```sh
 docker compose up --build                 # run everything
 docker compose up -d db                   # just the database
-export DATABASE_URL='postgres://audit:audit@localhost:55441/audit?sslmode=disable'
+export DATABASE_URL='postgres://audit:audit@localhost:15441/audit?sslmode=disable'
 
 go build ./... && go vet ./...
 TEST_DATABASE_URL="$DATABASE_URL" go test ./...

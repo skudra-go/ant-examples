@@ -17,7 +17,7 @@ services:
       MYSQL_DATABASE: blog
       # For the tests, which create a database of their own.
       MYSQL_ROOT_PASSWORD: root
-    ports: ["127.0.0.1:53316:3306"]
+    ports: ["127.0.0.1:13316:3306"]
     volumes: ["db:/var/lib/mysql"]
     healthcheck:
       # Over TCP, because the image's first-run server answers on the socket and then
