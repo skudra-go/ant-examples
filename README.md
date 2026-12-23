@@ -2,7 +2,9 @@
 
 Runnable projects built on [ant](https://github.com/skudra-go/ant), the typed Go ORM: a one-file start on SQLite, a catalog that runs on five databases, a blog API on MySQL, an audit service, a multi-tenant ledger, a sample database adopted as it is, part of a real application ported, and a web service.
 
-In ant, models are plain structs, queries are checked by the compiler, and there is no code generation step. Columns are field pointers such as `&Users.Age` instead of strings, changes are saved through `SaveChanges`, and schema changes are written from your structs as plain SQL files that you own. hello and catalog run on SQLite with nothing to install, and catalog on PostgreSQL, MySQL, MariaDB and SQL Server too. blog is on MySQL. Most of the others use PostgreSQL, and their compose files bring it.
+New to ant? [Why trust ant](https://skudra.net/proof) has its tests, benchmarks and record so far, and [Laravel Go ORM](https://skudra.net/blog/laravel-go-orm) walks through one of these examples.
+
+In ant, models are plain structs, queries are checked by the compiler, and there is no code generation step. Columns are pointers to struct fields such as `&Users.Age` instead of strings, an approach ant calls [field probes](https://skudra.net/models/field-probes). Changes are saved through `SaveChanges`, and schema changes are written from your structs as plain SQL files that you own. hello and catalog run on SQLite with nothing to install, and catalog on PostgreSQL, MySQL, MariaDB and SQL Server too. blog is on MySQL. Most of the others use PostgreSQL, and their compose files bring it.
 
 ```go
 adults, err := db.Users.
