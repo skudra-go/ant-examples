@@ -124,7 +124,7 @@ For a backfill, [cmd/loadgen](cmd/loadgen/main.go) uses `pgxext.Copy`, which loa
 
 ```sh
 docker compose up -d db
-TEST_DATABASE_URL='postgres://audit:audit@localhost:55441/audit?sslmode=disable' go test ./...
+TEST_DATABASE_URL='postgres://audit:audit@localhost:15441/audit?sslmode=disable' go test ./...
 ```
 
 They build a schema of their own from the real migrations, and cover duplicates, invalid batches, cursors across months, erasure, and two instances running retention at once.

@@ -47,7 +47,11 @@ func audienceFixture(t *testing.T, c *core.Core) (seeded, *models.Campaign) {
 		}
 
 		lists := []int32{s.Lists[i%3].ID, 1 + int32(i%2)}
-		if err := c.InsertSubscriber(ctx, sub, lists, statuses[i%3]); err != nil {
+
+		// Each subscriber signs up in a request of their own, so each gets a
+		// session: Isolate's N+1 check then counts the test's reads, not these.
+		request := c.With(ant.Session(c.DB()))
+		if err := request.InsertSubscriber(ctx, sub, lists, statuses[i%3]); err != nil {
 			t.Fatal(err)
 		}
 	}

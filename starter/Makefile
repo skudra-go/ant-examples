@@ -4,7 +4,7 @@
 # and TEST_DATABASE_URL to use another, or DB_PORT if you moved the container's
 # port.
 
-DB_PORT ?= 55432
+DB_PORT ?= 15432
 DATABASE_URL ?= postgres://app:app@127.0.0.1:$(DB_PORT)/app?sslmode=disable
 TEST_DATABASE_URL ?= postgres://app:app@127.0.0.1:$(DB_PORT)/app_test?sslmode=disable
 

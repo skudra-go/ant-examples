@@ -19,7 +19,7 @@ services:
       POSTGRES_USER: audit
       POSTGRES_PASSWORD: audit
       POSTGRES_DB: audit
-    ports: ["127.0.0.1:55441:5432"]
+    ports: ["127.0.0.1:15441:5432"]
     volumes: ["db:/var/lib/postgresql/data"]
     healthcheck:
       # Over TCP, because the image's first-run server answers on the socket and then

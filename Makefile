@@ -15,9 +15,9 @@ lint:
 	go run -C ../ant/tools/antfmt . -l $(CURDIR)
 	@for example in $(EXAMPLES); do (cd $$example && go vet ./... && golangci-lint run ./...) || exit 1; done
 
-# bump moves every example to one ant version: make bump VERSION=v0.9.0.
+# bump moves every example to one ant version: make bump VERSION=v0.10.0.
 bump:
-	@test -n "$(VERSION)" || { echo "say which: make bump VERSION=v0.9.0"; exit 1; }
+	@test -n "$(VERSION)" || { echo "say which: make bump VERSION=v0.10.0"; exit 1; }
 	@for example in $(EXAMPLES); do \
 		grep -q skudra-go/ant' ' $$example/go.mod || continue; \
 		echo $$example; \

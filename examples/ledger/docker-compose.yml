@@ -18,7 +18,7 @@ services:
       POSTGRES_USER: ledger
       POSTGRES_PASSWORD: ledger
       POSTGRES_DB: ledger
-    ports: ["127.0.0.1:55442:5432"]
+    ports: ["127.0.0.1:15442:5432"]
     volumes: ["db:/var/lib/postgresql/data"]
     healthcheck:
       # Over TCP, because the image's first-run server answers on the socket and then

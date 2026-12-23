@@ -1,5 +1,5 @@
 # DATABASE_URL points at the Pagila database that db/load.sh creates.
-DATABASE_URL ?= postgres://ant:ant@127.0.0.1:55432/dx_pagila?sslmode=disable
+DATABASE_URL ?= postgres://ant:ant@127.0.0.1:15432/dx_pagila?sslmode=disable
 export DATABASE_URL
 
 .PHONY: db adopt run test drift

@@ -15,16 +15,16 @@ That was SQLite. Start another database and run the same code on it:
 
 ```sh
 docker compose --profile mysql up -d --wait
-DATABASE=mysql DSN='root:catalog@tcp(127.0.0.1:55451)/catalog?parseTime=true' go run .
+DATABASE=mysql DSN='root:catalog@tcp(127.0.0.1:15451)/catalog?parseTime=true' go run .
 ```
 
 | `DATABASE` | `DSN` with the compose file |
 | --- | --- |
 | `sqlite` | none: `catalog.db` in this folder is the default |
-| `postgres` | `postgres://catalog:catalog@127.0.0.1:55450/catalog?sslmode=disable` |
-| `mysql` | `root:catalog@tcp(127.0.0.1:55451)/catalog?parseTime=true` |
-| `mariadb` | `root:catalog@tcp(127.0.0.1:55452)/catalog?parseTime=true` |
-| `sqlserver` | `sqlserver://sa:Catalog_1@127.0.0.1:55453?database=master&encrypt=disable` |
+| `postgres` | `postgres://catalog:catalog@127.0.0.1:15450/catalog?sslmode=disable` |
+| `mysql` | `root:catalog@tcp(127.0.0.1:15451)/catalog?parseTime=true` |
+| `mariadb` | `root:catalog@tcp(127.0.0.1:15452)/catalog?parseTime=true` |
+| `sqlserver` | `sqlserver://sa:Catalog_1@127.0.0.1:15453?database=master&encrypt=disable` |
 
 ## What to look at
 

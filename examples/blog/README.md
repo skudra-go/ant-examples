@@ -99,7 +99,7 @@ You need Go 1.27 or later, and the database running.
 
 ```sh
 docker compose up -d db
-export DATABASE_URL='blog:blog@tcp(127.0.0.1:53316)/blog?parseTime=true'
+export DATABASE_URL='blog:blog@tcp(127.0.0.1:13316)/blog?parseTime=true'
 ```
 
 Change a struct, then:
@@ -143,5 +143,5 @@ go test ./...
 The service tests skip without a database. With one, they make a database of their own from the real migrations, so a broken migration fails there first:
 
 ```sh
-TEST_DATABASE_URL='root:root@tcp(127.0.0.1:53316)/blog?parseTime=true' go test ./...
+TEST_DATABASE_URL='root:root@tcp(127.0.0.1:13316)/blog?parseTime=true' go test ./...
 ```

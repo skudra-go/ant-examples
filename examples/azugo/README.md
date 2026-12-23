@@ -1,6 +1,6 @@
 # playground
 
-An [azugo](https://azugo.io) web service on ant v0.9.0, in two roles:
+An [azugo](https://azugo.io) web service on ant v0.10.0, in two roles:
 
 - **The base configuration** for a new service: settings read once in `config.go`, one `ant.Open` in `app.go`, a migrate command, a UUID key on every model through one embedded struct, and errors turned into status codes in one place.
 - **A playground** for business logic that real services meet, some of it odd. Each case has a test that shows what ant does with it: what it allows, what it refuses, and what each approach costs.
@@ -9,14 +9,14 @@ The domain is a small project tracker: users own projects, projects hold tasks, 
 
 ## Run it
 
-It needs PostgreSQL. The ant repository's `make db-up DATABASES=postgres` starts one on port 55432, with user and password `ant`.
+It needs PostgreSQL. The ant repository's `make db-up DATABASES=postgres` starts one on port 15432, with user and password `ant`.
 
 ```sh
 docker exec ant-postgres-1 psql -U ant -d postgres -c 'CREATE DATABASE playground'
-export DATABASE_URL='postgres://ant:ant@127.0.0.1:55432/playground?sslmode=disable'
+export DATABASE_URL='postgres://ant:ant@127.0.0.1:15432/playground?sslmode=disable'
 go run ./cmd/migrate up
 
-POSTGRES_HOST=127.0.0.1 POSTGRES_PORT=55432 POSTGRES_USER=ant POSTGRES_PASSWORD=ant \
+POSTGRES_HOST=127.0.0.1 POSTGRES_PORT=15432 POSTGRES_USER=ant POSTGRES_PASSWORD=ant \
 POSTGRES_DB=playground SERVER_URLS=http://127.0.0.1:3000/ go run ./cmd/server
 ```
 

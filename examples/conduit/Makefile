@@ -5,7 +5,7 @@
 
 PORT ?= 8080
 
-# up starts PostgreSQL on port 55444 and waits until it accepts connections.
+# up starts PostgreSQL on port 15444 and waits until it accepts connections.
 up:
 	docker compose up -d --wait
 

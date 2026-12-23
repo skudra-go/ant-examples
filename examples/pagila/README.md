@@ -15,7 +15,7 @@ make run     # the queries below
 make test    # each query checked against plain SQL
 ```
 
-`DATABASE_URL` defaults to `postgres://ant:ant@127.0.0.1:55432/dx_pagila?sslmode=disable`.
+`DATABASE_URL` defaults to `postgres://ant:ant@127.0.0.1:15432/dx_pagila?sslmode=disable`.
 
 ```text
 Documentaries: 68. The first, ACADEMY DINOSAUR, stars JOHNNY CAGE, ROCK DUKAKIS, ...

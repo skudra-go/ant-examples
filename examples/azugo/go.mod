@@ -7,7 +7,7 @@ require (
 	azugo.io/core v0.51.0
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.13.0
-	github.com/skudra-go/ant v0.9.0
+	github.com/skudra-go/ant v0.10.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/viper v1.21.0
 	github.com/subosito/gotenv v1.6.0

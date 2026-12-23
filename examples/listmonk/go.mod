@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/jackc/pgx/v5 v5.13.0
-	github.com/skudra-go/ant v0.9.0
+	github.com/skudra-go/ant v0.10.0
 )
 
 require (
