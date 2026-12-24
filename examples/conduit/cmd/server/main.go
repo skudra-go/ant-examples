@@ -11,7 +11,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"net/http"
 	"os"
@@ -69,26 +68,25 @@ func run() error {
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
-	go func() {
-		<-ctx.Done()
+	failed := make(chan error, 1)
 
-		shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		defer cancel()
-
-		err := server.Shutdown(shutdown)
-		if err != nil {
-			logger.Error("shutdown", "error", err)
-		}
-	}()
+	go func() { failed <- server.ListenAndServe() }()
 
 	logger.Info("listening", "addr", server.Addr)
 
-	err = server.ListenAndServe()
-	if errors.Is(err, http.ErrServerClosed) {
-		return nil
+	select {
+	case err := <-failed:
+		return err
+	case <-ctx.Done():
 	}
 
-	return err
+	// ListenAndServe returns as soon as Shutdown is called, and Shutdown once the
+	// requests in flight are done. Returning before that would close the
+	// database under them.
+	shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	return server.Shutdown(shutdown)
 }
 
 func newLogger(level string) *slog.Logger {
