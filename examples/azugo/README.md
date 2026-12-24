@@ -1,6 +1,6 @@
 # playground
 
-An [azugo](https://azugo.io) web service on ant v0.10.0, in two roles:
+An [azugo](https://azugo.io) web service on ant v0.11.0, in two roles:
 
 - **The base configuration** for a new service: settings read once in `config.go`, one `ant.Open` in `app.go`, a migrate command, a UUID key on every model through one embedded struct, and errors turned into status codes in one place.
 - **A playground** for business logic that real services meet, some of it odd. Each case has a test that shows what ant does with it: what it allows, what it refuses, and what each approach costs.

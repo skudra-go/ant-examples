@@ -104,8 +104,8 @@ github.com/shamaton/msgpack/v3 v3.3.0 h1:2DwmAIaapfeCSPOF0JKTK1BsUr0nsi4qT6y2zMU
 github.com/shamaton/msgpack/v3 v3.3.0/go.mod h1:sgBYvEiyz8JR1NC3yGRoPVME9xXovpnh3l/plW1nfRo=
 github.com/shopspring/decimal v1.6.0 h1:DcTwjCj4tJPLuGZYsR9W0hyX9pQwMIkdo26Ig1T9xX4=
 github.com/shopspring/decimal v1.6.0/go.mod h1:gawqmDU56v4yIKSwfBSFip1HdCCXN8/+DMd9qYNcwME=
-github.com/skudra-go/ant v0.10.0 h1:sqkCmm7qFLgfJzYic7t2fGWOMVVa8ImPwnBWziX39Ws=
-github.com/skudra-go/ant v0.10.0/go.mod h1:KjV/Y481a+poCPf+fh/Hh6Qxt8Gk7NSvhqHzzwSOY4A=
+github.com/skudra-go/ant v0.11.0 h1:nNhTIkDNXp35CohSHDb21hM6wAgqLA6SB50utZ9tpwg=
+github.com/skudra-go/ant v0.11.0/go.mod h1:KjV/Y481a+poCPf+fh/Hh6Qxt8Gk7NSvhqHzzwSOY4A=
 github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=
 github.com/stretchr/objx v0.4.0/go.mod h1:YvHI0jy2hoMjB+UWwv71VJQ9isScKT/TqJzVSSt89Yw=
 github.com/stretchr/objx v0.5.0/go.mod h1:Yh+to48EsGEfYuaHDzXPcE3xhTkx73EhmCGUpEOglKo=

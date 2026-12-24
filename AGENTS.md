@@ -22,7 +22,7 @@ Every example requires an ant release from the module proxy, with no `replace`, 
 | `examples/listmonk` | PostgreSQL with listmonk's schema (`make install`), and `make upstream` for its SQL |
 | `examples/azugo` | PostgreSQL; `TEST_DATABASE_URL` for its tests |
 
-- `make bump VERSION=v0.10.0` moves every example to a release, tidies and vets it. Run the tests after it.
+- `make bump VERSION=v0.11.0` moves every example to a release, tidies and vets it. Run the tests after it.
 - To work against an unreleased ant, use a git-ignored `go.work` at the root (`go work init ./examples/<name> ../ant`), never a `replace` in `go.mod`. Delete it before you finish.
 - Docker builds use the example's own folder as their context and download ant from the module proxy. `Dockerfile.dockerignore` leaves out a local `go.work`.
 
