@@ -1,6 +1,6 @@
 # Laravel Go with ant
 
-A small Laravel Go app (go.laravel.com v0.4.0, made with `laravel new --go`) that serves the same posts API twice: once with Laravel's own `model` package and once with [ant](https://github.com/skudra-go/ant) v0.11.0, a typed ORM for Go. Both sides share one database, one set of model structs, Laravel's validation and Laravel's paginator, and they answer with the same JSON.
+A small Laravel Go app (go.laravel.com v0.4.0, made with `laravel new --go`) that serves the same posts API twice: once with Laravel's own `model` package and once with [ant](https://github.com/skudra-go/ant) v0.11.1, a typed ORM for Go. Both sides share one database, one set of model structs, Laravel's validation and Laravel's paginator, and they answer with the same JSON.
 
 This is a proof of concept written for the Laravel Go team. [Laravel Go ORM](https://skudra.net/blog/laravel-go-orm) tells the story behind it, with both versions side by side.
 
