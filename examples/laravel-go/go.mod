@@ -6,7 +6,7 @@ ignore ./node_modules
 
 require (
 	github.com/google/go-cmp v0.7.0
-	github.com/skudra-go/ant v0.10.0
+	github.com/skudra-go/ant v0.11.0
 	go.laravel.com v0.4.0
 )
 

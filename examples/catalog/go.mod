@@ -6,7 +6,7 @@ require (
 	github.com/go-sql-driver/mysql v1.11.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/microsoft/go-mssqldb v1.12.0
-	github.com/skudra-go/ant v0.10.0
+	github.com/skudra-go/ant v0.11.0
 	modernc.org/sqlite v1.64.0
 )
 

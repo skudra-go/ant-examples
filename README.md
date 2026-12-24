@@ -88,4 +88,4 @@ go work init ./examples/blog ../ant   # or any other example
 
 `go run`, `go build` and `go test` in that example then use the checkout. Docker builds leave `go.work` out and use the release. Delete `go.work` to go back.
 
-You need Go 1.27 or later to work on an example outside Docker. To change one, `make fmt` lays out the code, `make lint` checks it, and `make bump VERSION=v0.10.0` moves every example to an ant release. Both need [golangci-lint](https://golangci-lint.run) v2 and the ant checkout next to this repository, for antfmt.
+You need Go 1.27 or later to work on an example outside Docker. To change one, `make fmt` lays out the code, `make lint` checks it, and `make bump VERSION=v0.11.0` moves every example to an ant release. Both need [golangci-lint](https://golangci-lint.run) v2 and the ant checkout next to this repository, for antfmt.
