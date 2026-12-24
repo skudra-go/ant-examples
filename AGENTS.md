@@ -11,6 +11,7 @@ Every example requires an ant release from the module proxy, with no `replace`, 
 | `starter` | Docker: `docker compose up -d --wait` starts PostgreSQL on port 15432 (`DB_PORT` moves it). `gonew` copies it, so it stays a standalone module |
 | `examples/hello` | Go |
 | `examples/catalog` | Go: SQLite by default, and any of the five databases through `DATABASE` and `DSN` |
+| `examples/routers` | Go: SQLite in pure Go |
 | `examples/gorm-to-ant` | Go: `before/` (GORM) and `after/` (ant) both use SQLite in pure Go |
 | `examples/dialect-parts` | Go: SQLite in pure Go |
 | `examples/blog` | Docker: MySQL on port 13316 |
@@ -35,7 +36,7 @@ make lint    # antfmt -l, go vet, and golangci-lint in every example
 Each example's own tests, from its folder:
 
 ```sh
-go test ./...                                    # hello, catalog
+go test ./...                                    # hello, catalog, routers
 TEST_DATABASE_URL=... go test ./...              # blog, audit, ledger (see each agents.md), azugo
 make up && go test ./...                         # laravel-go
 docker compose up -d --wait && make migrate test # starter
