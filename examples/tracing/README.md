@@ -29,7 +29,7 @@ an email that is taken                POST /customers    409  http://localhost:1
 | `GET /orders` and `GET /orders/slow` | The same ten orders. `Include` reads them in 4 statements, the loop in 21, one after the other. This is what an N+1 looks like |
 | `POST /orders`, 201 | A `checkout` span of the shop's own, with the whole transaction in it from `db.begin` to `db.commit`. The rows it locks with `ForUpdate` stay locked for that long |
 | `POST /orders`, 409 | The second product is out of stock, so the trace ends in `db.rollback`, and the span says why |
-| `POST /customers`, 409 | The insert is red, with `SQLSTATE 23505 (conflict)`. PostgreSQL's own message quotes the email, so it is left out |
+| `POST /customers`, 409 | The insert is marked as failed. Open it, then *show all* under *Events*: `SQLSTATE 23505 (conflict)`. PostgreSQL's own message quotes the email, so it is left out |
 
 Each statement's span has its SQL with placeholders, never the values.
 
