@@ -1,0 +1,24 @@
+# docker compose up -d --wait starts what the server needs: PostgreSQL, and Jaeger,
+# which stores the traces and shows them on http://localhost:16686. The server runs
+# on the host, with go run . (see README.md).
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop
+      POSTGRES_DB: shop
+    ports: ["127.0.0.1:15445:5432"]
+    healthcheck:
+      # Over TCP, because the image's first-run server answers on the socket and then
+      # restarts, which would catch the first connection mid-start.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U shop -d shop"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    ports:
+      - "127.0.0.1:16686:16686" # the web page
+      - "127.0.0.1:4318:4318" # OTLP over HTTP, where the server sends its spans

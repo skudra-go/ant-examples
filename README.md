@@ -1,6 +1,6 @@
 # ant-examples
 
-Runnable projects built on [ant](https://github.com/skudra-go/ant), the typed Go ORM: a one-file start on SQLite, a catalog that runs on five databases, one API on five routers, a blog API on MySQL, an audit service, a multi-tenant ledger, a sample database adopted as it is, part of a real application ported, and a web service.
+Runnable projects built on [ant](https://github.com/skudra-go/ant), the typed Go ORM: a one-file start on SQLite, a catalog that runs on five databases, one API on five routers, a traced API with Jaeger, a blog API on MySQL, an audit service, a multi-tenant ledger, a sample database adopted as it is, part of a real application ported, and a web service.
 
 New to ant? [Why trust ant](https://skudra.net/proof) has its tests, benchmarks and record so far, and [Laravel Go ORM](https://skudra.net/blog/laravel-go-orm) walks through one of these examples.
 
@@ -21,6 +21,7 @@ adults, err := db.Users.
 | [hello](examples/hello/) | ant in one file on SQLite: models, a relation, a typed query, `SaveChanges` | Go 1.27 |
 | [catalog](examples/catalog/) | One program on PostgreSQL, MySQL, MariaDB, SQLite and SQL Server: typed queries inside a JSON column, search text taken as typed, which constraint a write broke, a bulk import that checks its rows, and tests that fail on N+1 queries | Go 1.27 |
 | [routers](examples/routers/) | One small API on `net/http`, chi, Gin, Echo and Fiber: which context to give ant, a session per request, errors as status codes, and what happens to a query when the client leaves | Go 1.27 |
+| [tracing](examples/tracing/) | OpenTelemetry end to end, with chi and Jaeger: a trace of each request with its route, its transaction and every statement, the same list with and without an N+1, a failed insert that keeps its values out of the trace, and tests that check the spans | Docker (PostgreSQL, Jaeger) |
 | [blog](examples/blog/) | A JSON API on MySQL, started from nothing: models, relations, migrations from the first table to a rename, data migrations, a view, seeding, and deployment with Docker | Docker |
 | [audit](examples/audit/) | An audit service: tables partitioned by month, events with their affected persons stored apart, retention on a cron schedule that drops old months, and search and reporting across it all | Docker |
 | [ledger](examples/ledger/) | Double-entry bookkeeping for several tenants: transfers that are safe to retry, balances the database enforces, an outbox for reliable events, encrypted fields, and concurrency tests | Docker |
