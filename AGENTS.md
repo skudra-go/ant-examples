@@ -17,6 +17,7 @@ Every example requires an ant release from the module proxy, with no `replace`, 
 | `examples/blog` | Docker: MySQL on port 13316 |
 | `examples/audit`, `examples/ledger` | Docker |
 | `examples/conduit` | Docker: `make up` starts PostgreSQL on port 15444; `make spec` also needs `hurl` (or its Docker image on Linux) |
+| `examples/tracing` | Docker: `docker compose up -d --wait` starts PostgreSQL on port 15445 and Jaeger on 16686. Its tests skip without PostgreSQL |
 | `examples/laravel-go` | Docker: `make up` starts PostgreSQL on port 15443 for the app and its tests |
 | `examples/pagila` | PostgreSQL with the Pagila database (`make db`) |
 | `examples/listmonk` | PostgreSQL with listmonk's schema (`make install`), and `make upstream` for its SQL |
@@ -39,6 +40,7 @@ Each example's own tests, from its folder:
 go test ./...                                    # hello, catalog, routers
 TEST_DATABASE_URL=... go test ./...              # blog, audit, ledger (see each agents.md), azugo
 make up && go test ./...                         # laravel-go
+docker compose up -d --wait && go test ./...     # tracing
 docker compose up -d --wait && make migrate test # starter
 make test                                        # pagila, listmonk
 ```
