@@ -19,8 +19,12 @@ import (
 func startTracing(ctx context.Context) (stop func(context.Context) error, err error) {
 	var options []otlptracehttp.Option
 
-	if os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT") == "" {
-		options = append(options, otlptracehttp.WithEndpointURL("http://localhost:4318"))
+	endpoint := os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT") +
+		os.Getenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT")
+
+	// The exporter reads both variables. Without them it would use HTTPS.
+	if endpoint == "" {
+		options = append(options, otlptracehttp.WithInsecure())
 	}
 
 	exporter, err := otlptracehttp.New(ctx, options...)
