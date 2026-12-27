@@ -2,7 +2,7 @@
 
 ant adopted on a database that already exists. [Pagila](https://github.com/devrimgunduz/pagila) is the PostgreSQL port of MySQL's Sakila sample: a DVD rental chain with films, actors, stores, customers, rentals, and payments. It stands in for the database a team already runs, with everything such a database collects over the years: an enum, a domain, an array column, a `tsvector` kept by a trigger, `numeric` money, a payment table partitioned by month, `last_update` columns set by triggers, functions, views, a materialized view, `bytea`, composite keys on the link tables, singular table names, and sequences named after their tables.
 
-The models were written by hand from the schema, the way the [adoption guide](https://skudra.net/migrations/adopting) says, and `drift` checked them until nothing differed. Then `adopt` and `baseline` started the history without touching the data, and the first migration after that adds a column, an index, and a table.
+The models were written by hand from the schema, the way the [adoption guide](https://antorm.dev/migrations/adopting) says, and `drift` checked them until nothing differed. Then `adopt` and `baseline` started the history without touching the data, and the first migration after that adds a column, an index, and a table.
 
 ## Run it
 

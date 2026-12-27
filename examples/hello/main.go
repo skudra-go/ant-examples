@@ -50,7 +50,7 @@ func main() {
 	defer db.Close()
 
 	// EnsureCreated makes the tables that are missing, straight from the structs. For
-	// data you keep, write migrations instead: https://skudra.net/migrations
+	// data you keep, write migrations instead: https://antorm.dev/migrations
 	if err := db.EnsureCreated(ctx); err != nil {
 		log.Fatal(err)
 	}
@@ -106,7 +106,7 @@ func main() {
 
 // next is what to do after the first run.
 const next = `
-Next: the quick start at https://skudra.net/quick-start
+Next: the quick start at https://antorm.dev/quick-start
 Start a project from this example:
   go run golang.org/x/tools/cmd/gonew@latest github.com/skudra-go/ant-examples/examples/hello example.com/myapp
   cd myapp

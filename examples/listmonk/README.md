@@ -76,7 +76,7 @@ Each row is a query in listmonk's `queries.sql`. The tests run the port and the 
 
 ## Migrations
 
-The models describe the schema listmonk made, and `drift` reports nothing. listmonk keeps its schema and its own history (the `migrations` key in `settings`, run by `listmonk --upgrade`), so this example uses ant the way its guide calls [keeping your current runner](https://skudra.net/migrations/adopting#keep-your-current-runner): `snapshot` records the models, and `check` and `drift` keep them honest. ant's `ant_migrations` table and listmonk's history do not collide, and `listmonk --upgrade` runs normally on a database ant has baselined. One of them must own each change, though: a column listmonk adds in a release would also show up in ant's next `diff`.
+The models describe the schema listmonk made, and `drift` reports nothing. listmonk keeps its schema and its own history (the `migrations` key in `settings`, run by `listmonk --upgrade`), so this example uses ant the way its guide calls [keeping your current runner](https://antorm.dev/migrations/adopting#keep-your-current-runner): `snapshot` records the models, and `check` and `drift` keep them honest. ant's `ant_migrations` table and listmonk's history do not collide, and `listmonk --upgrade` runs normally on a database ant has baselined. One of them must own each change, though: a column listmonk adds in a release would also show up in ant's next `diff`.
 
 What drift does not see: the materialized views, the `pgcrypto` extension, and the columns of a view model. Serial key columns compare equal to ant's identity keys.
 

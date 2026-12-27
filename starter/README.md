@@ -1,6 +1,6 @@
 # ant starter
 
-A small JSON API on [ant](https://skudra.net) and PostgreSQL, laid out the way a real service grows: models, a migrate command with a first migration, a `net/http` server with a session per request, tests that roll back, a Dockerfile and a Makefile. It is plain Go with no code generation, so it is yours from the first minute.
+A small JSON API on [ant](https://antorm.dev) and PostgreSQL, laid out the way a real service grows: models, a migrate command with a first migration, a `net/http` server with a session per request, tests that roll back, a Dockerfile and a Makefile. It is plain Go with no code generation, so it is yours from the first minute.
 
 Start a project from it with [gonew](https://go.dev/blog/gonew), giving your own module path:
 
@@ -90,6 +90,6 @@ This builds the image, runs `/app/migrate up`, then serves the API on port 8080 
 
 ## Next
 
-- [The web service guide](https://skudra.net/guides/web-service): the reasons behind this layout, and the same middleware for chi, echo, gin and fiber.
-- [The docs](https://skudra.net): queries, relations, transactions and migrations.
+- [The web service guide](https://antorm.dev/guides/web-service): the reasons behind this layout, and the same middleware for chi, echo, gin and fiber.
+- [The docs](https://antorm.dev): queries, relations, transactions and migrations.
 - [More examples](https://github.com/skudra-go/ant-examples).
