@@ -2,9 +2,9 @@
 
 Runnable projects built on [ant](https://github.com/skudra-go/ant), the typed Go ORM: a one-file start on SQLite, a catalog that runs on five databases, one API on five routers, a traced API with Jaeger, a blog API on MySQL, an audit service, a multi-tenant ledger, a sample database adopted as it is, part of a real application ported, and a web service.
 
-New to ant? [Why trust ant](https://skudra.net/proof) has its tests, benchmarks and record so far, and [Laravel Go ORM](https://skudra.net/blog/laravel-go-orm) walks through one of these examples.
+New to ant? [Why trust ant](https://antorm.dev/proof) has its tests, benchmarks and record so far, and [Laravel Go ORM](https://antorm.dev/blog/laravel-go-orm) walks through one of these examples.
 
-In ant, models are plain structs, queries are checked by the compiler, and there is no code generation step. Columns are pointers to struct fields such as `&Users.Age` instead of strings, an approach ant calls [field probes](https://skudra.net/models/field-probes). Changes are saved through `SaveChanges`, and schema changes are written from your structs as plain SQL files that you own. hello, catalog and routers run on SQLite with nothing to install, and catalog on PostgreSQL, MySQL, MariaDB and SQL Server too. blog is on MySQL. Most of the others use PostgreSQL, and their compose files bring it.
+In ant, models are plain structs, queries are checked by the compiler, and there is no code generation step. Columns are pointers to struct fields such as `&Users.Age` instead of strings, an approach ant calls [field probes](https://antorm.dev/models/field-probes). Changes are saved through `SaveChanges`, and schema changes are written from your structs as plain SQL files that you own. hello, catalog and routers run on SQLite with nothing to install, and catalog on PostgreSQL, MySQL, MariaDB and SQL Server too. blog is on MySQL. Most of the others use PostgreSQL, and their compose files bring it.
 
 ```go
 adults, err := db.Users.
@@ -61,7 +61,7 @@ This starts the database (MySQL for blog, PostgreSQL for the other two), runs th
 
 ## Where to start
 
-[Choose your path](https://skudra.net/choose-your-path) on the docs site matches each situation to an example and to the pages to read first.
+[Choose your path](https://antorm.dev/choose-your-path) on the docs site matches each situation to an example and to the pages to read first.
 
 **A new project.** Start from the [starter](starter/), which `gonew` copies under your own module path:
 
@@ -75,7 +75,7 @@ For a larger one, read the [blog](examples/blog/). Its README explains the folde
 
 **Money, or anything else that must never be wrong.** Read the [ledger](examples/ledger/) example, which shows what belongs in the database, what belongs in Go, and how to test the difference.
 
-**A project with a running database and its own migrations.** ant does not generate structs from a database, because the mapping is ambiguous and a person or an AI assistant does it better. It gives you a way to check the work instead: dump your schema, write the models, and let `drift` list what still differs until nothing does. Then `adopt` and `baseline` start the history without touching your data. The [guide](https://skudra.net/migrations/adopting) walks through it, and includes a prompt to give your assistant. The [pagila](examples/pagila/) example does it on a real sample database, and lists what didn't fit.
+**A project with a running database and its own migrations.** ant does not generate structs from a database, because the mapping is ambiguous and a person or an AI assistant does it better. It gives you a way to check the work instead: dump your schema, write the models, and let `drift` list what still differs until nothing does. Then `adopt` and `baseline` start the history without touching your data. The [guide](https://antorm.dev/migrations/adopting) walks through it, and includes a prompt to give your assistant. The [pagila](examples/pagila/) example does it on a real sample database, and lists what didn't fit.
 
 **Keeping another migration tool.** ant's commands that write SQL need no database, and the files are plain SQL in a common layout, so you can use `diff` and `check` and leave running them to the tool you have.
 
