@@ -90,6 +90,6 @@ This builds the image, runs `/app/migrate up`, then serves the API on port 8080 
 
 ## Next
 
-- [The web service guide](https://antorm.dev/guides/web-service): the reasons behind this layout, and the same middleware for chi, echo, gin and fiber.
+- [Build an app](https://antorm.dev/app): the reasons behind this layout, and [the same middleware](https://antorm.dev/app/routers) for chi, Gin, Echo and Fiber.
 - [The docs](https://antorm.dev): queries, relations, transactions and migrations.
 - [More examples](https://github.com/skudra-go/ant-examples).

@@ -50,7 +50,7 @@ func main() {
 	defer db.Close()
 
 	// EnsureCreated makes the tables that are missing, straight from the structs. For
-	// data you keep, write migrations instead: https://antorm.dev/migrations
+	// data you keep, write migrations instead: https://antorm.dev/migrations/overview
 	if err := db.EnsureCreated(ctx); err != nil {
 		log.Fatal(err)
 	}
