@@ -1,6 +1,6 @@
 # gorm-to-ant
 
-A deliberately small HTTP JSON service, written twice: `before/` on GORM and `after/` on ant v0.12.0. Each folder is its own module with tests, and both answer the same three routes with the same JSON:
+A deliberately small HTTP JSON service, written twice: `before/` on GORM and `after/` on ant v0.13.0. Each folder is its own module with tests, and both answer the same three routes with the same JSON:
 
 - `GET /users/{id}/posts?limit=&offset=` lists a user's posts, newest first. Limit defaults to 20 (1 to 100).
 - `PUT /users/{id}` replaces the whole user: a field the body leaves out becomes empty.
