@@ -45,6 +45,17 @@ type NewBook struct {
 	Stock int    `json:"stock"`
 }
 
+// Book returns the book a client sent, with the ID from the path. It holds every
+// field of the row, as a PUT does: one the client left out is empty.
+func (n NewBook) Book(id int64) *Book {
+	return &Book{
+		Base:  ant.Base{ID: id},
+		Title: n.Title,
+		Slug:  n.Slug,
+		Stock: n.Stock,
+	}
+}
+
 // BookPatch is what a client may change. A nil field was not sent, so a stock of 0
 // can be told from no stock at all.
 type BookPatch struct {

@@ -24,6 +24,7 @@ func New(db *shop.DB) *fiber.App {
 	app.Use(deadline)
 	app.Get("/books/:id", a.get)
 	app.Post("/books", a.create)
+	app.Put("/books/:id", a.replace)
 	app.Patch("/books/:id", a.update)
 
 	return app
@@ -72,6 +73,33 @@ func (a api) create(c fiber.Ctx) error {
 	return c.Status(fiber.StatusCreated).JSON(book)
 }
 
+// replace writes the whole book. Update finds the row by the book's ID, writes every
+// column, and returns ant.ErrNotFound if there is no such row, so nothing is read first.
+func (a api) replace(c fiber.Ctx) error {
+	id, err := shop.ID(c.Params("id"))
+	if err != nil {
+		return err
+	}
+
+	var in shop.NewBook
+
+	err = c.Bind().JSON(&in)
+	if err != nil {
+		return errors.Join(shop.ErrBadRequest, err)
+	}
+
+	book := in.Book(id)
+
+	err = a.db.Books.Update(c.Context(), book)
+	if err != nil {
+		return err
+	}
+
+	return c.JSON(book)
+}
+
+// update changes the fields that were sent. The session tracks the book it loads, so
+// SaveChanges writes only the columns that changed.
 func (a api) update(c fiber.Ctx) error {
 	id, err := shop.ID(c.Params("id"))
 	if err != nil {

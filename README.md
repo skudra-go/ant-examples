@@ -20,7 +20,7 @@ adults, err := db.Users.
 | [starter](starter/) | A project to start from with `gonew`: models with a relation, `cmd/migrate` and a first generated migration, a `net/http` server with a session per request, errors mapped to statuses, tests on `anttest.Isolate`, a Dockerfile, docker-compose and a Makefile | Docker |
 | [hello](examples/hello/) | ant in one file on SQLite: models, a relation, a typed query, `SaveChanges` | Go 1.27 |
 | [catalog](examples/catalog/) | One program on PostgreSQL, MySQL, MariaDB, SQLite and SQL Server: typed queries inside a JSON column, search text taken as typed, which constraint a write broke, a bulk import that checks its rows, and tests that fail on N+1 queries | Go 1.27 |
-| [routers](examples/routers/) | One small API on `net/http`, chi, Gin, Echo and Fiber: which context to give ant, a session per request, errors as status codes, and what happens to a query when the client leaves | Go 1.27 |
+| [routers](examples/routers/) | One small API on `net/http`, chi, Gin, Echo and Fiber: which context to give ant, a `PUT` that writes a whole row next to a `PATCH` that writes what changed, errors as status codes, and what happens to a query when the client leaves | Go 1.27 |
 | [tracing](examples/tracing/) | OpenTelemetry end to end, with chi and Jaeger: a trace of each request with its route, its transaction and every statement, the same list with and without an N+1, a failed insert that keeps its values out of the trace, and tests that check the spans | Docker (PostgreSQL, Jaeger) |
 | [blog](examples/blog/) | A JSON API on MySQL, started from nothing: models, relations, migrations from the first table to a rename, data migrations, a view, seeding, and deployment with Docker | Docker |
 | [audit](examples/audit/) | An audit service: tables partitioned by month, events with their affected persons stored apart, retention on a cron schedule that drops old months, and search and reporting across it all | Docker |
@@ -31,7 +31,7 @@ adults, err := db.Users.
 | [dialect-parts](examples/dialect-parts/) | Migration support with two parts replaced: SQLite tables with a UUID key written `WITHOUT ROWID`, and a money type of the application's own given a column type, checked by ant's own conformance kit | Go 1.27 |
 | [laravel-go](examples/laravel-go/) | A Laravel Go app that serves the same API with Laravel's `model` package and with ant, through a small adapter: one transaction for both, a session per request, route binding, error statuses and ant's migrations in `laravel migrate`. Written for the Laravel Go team, with the gaps in `FINDINGS.md` | Docker (PostgreSQL) |
 | [conduit](examples/conduit/) | The RealWorld "Conduit" API on `net/http`: a session per request, input structs, errors as status codes, many-to-many favorites, follows and tags, soft delete with restore, optimistic concurrency, a transaction around two writes, a statement interceptor, migrations from `migrate diff`, and handler tests. `make spec` runs RealWorld's official Hurl tests | Docker (PostgreSQL) |
-| [gorm-to-ant](examples/gorm-to-ant/) | The same small JSON service on GORM and on ant: both on one pool during the move, and the zero-value update the move surfaced | Go 1.27 |
+| [gorm-to-ant](examples/gorm-to-ant/) | The same small JSON service on GORM and on ant: both on one pool during the move, the zero-value update the move surfaced, and what `Save` and `Update` do with a `PUT` | Go 1.27 |
 
 ## Run one
 

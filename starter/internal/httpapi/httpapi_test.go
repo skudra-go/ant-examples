@@ -192,6 +192,52 @@ func TestCreateUserTwice(t *testing.T) {
 	}
 }
 
+func TestReplaceUser(t *testing.T) {
+	api, _ := newAPI(t)
+
+	_, ada := call(t, api, "POST", "/users", `{"name": "Ada", "email": "ada@example.com"}`)
+	path := fmt.Sprintf("/users/%v", ada["id"])
+
+	call(t, api, "POST", path+"/posts", `{"title": "Hello, ant"}`)
+	call(t, api, "POST", "/users", `{"name": "Bo", "email": "bo@example.com"}`)
+
+	status, body := call(t, api, "PUT", path, `{"name": "Ada L", "email": "Ada.L@example.com"}`)
+	if status != http.StatusOK || body["name"] != "Ada L" {
+		t.Fatalf("got %d %v", status, body)
+	}
+
+	_, stored := call(t, api, "GET", path, "")
+	if stored["name"] != "Ada L" || stored["email"] != "ada.l@example.com" {
+		t.Fatalf("stored %v", stored)
+	}
+
+	if body["createdAt"] != stored["createdAt"] || stored["createdAt"] != ada["createdAt"] {
+		t.Fatalf(
+			"createdAt was %v, the answer has %v and the row %v",
+			ada["createdAt"],
+			body["createdAt"],
+			stored["createdAt"],
+		)
+	}
+
+	if posts, _ := stored["posts"].([]any); len(posts) != 1 {
+		t.Fatalf("the user's posts should stay, got %v", stored)
+	}
+
+	for _, test := range []struct {
+		name, path, body string
+		status           int
+	}{
+		{"an email left out", path, `{"name": "Ada"}`, http.StatusUnprocessableEntity},
+		{"an unknown user", "/users/999999", `{"name": "Cy", "email": "cy@example.com"}`, http.StatusNotFound},
+		{"a taken email", path, `{"name": "Ada", "email": "bo@example.com"}`, http.StatusConflict},
+	} {
+		if status, body := call(t, api, "PUT", test.path, test.body); status != test.status {
+			t.Errorf("%s: want %d, got %d %v", test.name, test.status, status, body)
+		}
+	}
+}
+
 func TestGetUserNotFound(t *testing.T) {
 	api, _ := newAPI(t)
 

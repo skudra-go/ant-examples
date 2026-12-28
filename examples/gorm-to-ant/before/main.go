@@ -46,6 +46,12 @@ type patchUser struct {
 	Age  *int    `json:"age"`
 }
 
+// putUser is the whole user, as a PUT sends it.
+type putUser struct {
+	Name string `json:"name"`
+	Age  int    `json:"age"`
+}
+
 type server struct {
 	db *gorm.DB
 }
@@ -55,6 +61,7 @@ func newHandler(db *gorm.DB) http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /users/{id}/posts", s.listPosts)
+	mux.HandleFunc("PUT /users/{id}", s.putUser)
 	mux.HandleFunc("PATCH /users/{id}", s.patchUser)
 
 	return mux
@@ -111,6 +118,33 @@ func (s *server) listPosts(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, out)
+}
+
+func (s *server) putUser(w http.ResponseWriter, r *http.Request) {
+	id, ok := userID(w, r)
+	if !ok {
+		return
+	}
+
+	var in putUser
+
+	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid JSON")
+
+		return
+	}
+
+	user := User{ID: id, Name: in.Name, Age: in.Age}
+
+	// Save updates the row, or inserts it when no row has this ID, so an unknown ID
+	// is not a 404 here.
+	if err := s.db.WithContext(r.Context()).Save(&user).Error; err != nil {
+		writeError(w, http.StatusInternalServerError, "database error")
+
+		return
+	}
+
+	writeJSON(w, http.StatusOK, userJSON{ID: user.ID, Name: user.Name, Age: user.Age})
 }
 
 func (s *server) patchUser(w http.ResponseWriter, r *http.Request) {

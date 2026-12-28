@@ -56,6 +56,18 @@ func Add(ctx context.Context, db *DB, p *Product) error {
 	return err
 }
 
+// Replace writes the whole of p over the product with its ID, as an edit form sends
+// it: zeros too, and the JSON document with them. It reads nothing first. A product
+// that is not there is ant.ErrNotFound. The reviews are left as they are.
+func Replace(ctx context.Context, db *DB, p *Product) error {
+	err := db.Products.Update(ctx, p)
+	if skuTaken(err) {
+		return fmt.Errorf("%s: %w", p.SKU, ErrSKUTaken)
+	}
+
+	return err
+}
+
 // Import stores many products in one statement. It checks every product against the
 // model's rules first, so a bad row refuses the import before anything is sent.
 func Import(ctx context.Context, db *DB, products []*Product) error {

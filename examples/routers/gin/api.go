@@ -21,6 +21,7 @@ func New(db *shop.DB) http.Handler {
 	r.Use(gin.Recovery(), errors)
 	r.GET("/books/:id", a.get)
 	r.POST("/books", a.create)
+	r.PUT("/books/:id", a.replace)
 	r.PATCH("/books/:id", a.update)
 
 	return r
@@ -76,6 +77,37 @@ func (a api) create(c *gin.Context) {
 	c.JSON(http.StatusCreated, book)
 }
 
+// replace writes the whole book. Update finds the row by the book's ID, writes every
+// column, and returns ant.ErrNotFound if there is no such row, so nothing is read first.
+func (a api) replace(c *gin.Context) {
+	id, err := shop.ID(c.Param("id"))
+	if err != nil {
+		_ = c.Error(err)
+
+		return
+	}
+
+	var in shop.NewBook
+	if c.ShouldBindJSON(&in) != nil {
+		_ = c.Error(shop.ErrBadRequest)
+
+		return
+	}
+
+	book := in.Book(id)
+
+	err = a.db.Books.Update(c.Request.Context(), book)
+	if err != nil {
+		_ = c.Error(err)
+
+		return
+	}
+
+	c.JSON(http.StatusOK, book)
+}
+
+// update changes the fields that were sent. The session tracks the book it loads, so
+// SaveChanges writes only the columns that changed.
 func (a api) update(c *gin.Context) {
 	ctx := c.Request.Context()
 

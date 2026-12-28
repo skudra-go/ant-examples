@@ -22,6 +22,7 @@ curl -s localhost:8080/healthz
 curl -s -X POST localhost:8080/users -d '{"name": "Ada", "email": "ada@example.com"}'
 curl -s -X POST localhost:8080/users/1/posts -d '{"title": "Hello, ant"}'
 curl -s -X PATCH localhost:8080/posts/1 -d '{"published": true}'
+curl -s -X PUT localhost:8080/users/1 -d '{"name": "Ada L", "email": "ada@example.com"}'
 curl -s localhost:8080/users/1
 curl -s 'localhost:8080/users?page=1&size=20&sort=-createdAt'
 ```
@@ -32,6 +33,7 @@ curl -s 'localhost:8080/users?page=1&size=20&sort=-createdAt'
 | `POST /users` | 201 with the user; 422 naming each invalid field; 409 for an email already taken |
 | `GET /users` | a page: `{"items": [...], "total": 1, "number": 1, "size": 20}`; 400 for a page below 1 or an unknown sort |
 | `GET /users/{id}` | the user with their posts, in two queries; 404 if there is none |
+| `PUT /users/{id}` | replaces the name and the email, both of them, with `Users.Update`; 404, 409 and 422 as above |
 | `POST /users/{id}/posts` | 201 with the post; 404 for a user that is not there |
 | `PATCH /posts/{id}` | changes `title` or `published`, writing only the columns that changed |
 
@@ -62,6 +64,7 @@ curl -s 'localhost:8080/users?page=1&size=20&sort=-createdAt'
 
 - `cmd/server` opens the database once and closes it after the server stops. That context does not track changes, so it is safe to share.
 - `httpapi.WithSession` gives each request `ant.Session(db)`, so a handler can load a struct, change it and call `SaveChanges`, which writes only what changed in one transaction. A session serves one request at a time and needs no closing.
+- A `PUT` that holds the whole row needs no load and no `SaveChanges`: `Users.Update(ctx, user)` writes every column to the row with that key. `PATCH /posts/{id}` loads the post instead, since the body leaves fields out.
 - Handlers decode bodies into structs of the fields a client may set, never into a model, so a body cannot choose a key or a timestamp.
 - `writeError` answers failed field rules with a 422 that names each field, and everything else by `ant.KindOf`: not found 404, a unique or foreign key violation 409, a deadlock or an unreachable database 503, the rest a 500 that is logged without values.
 
