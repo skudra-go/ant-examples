@@ -9,6 +9,7 @@ go run . gin    # or nethttp, chi, echo, fiber
 ```sh
 curl -i localhost:8080/books -H 'Content-Type: application/json' -d '{"title":"Dune","slug":"dune","stock":3}'
 curl -i localhost:8080/books/1
+curl -i -X PUT localhost:8080/books/1 -H 'Content-Type: application/json' -d '{"title":"Dune","slug":"dune","stock":5}'
 curl -i -X PATCH localhost:8080/books/1 -H 'Content-Type: application/json' -d '{"stock":0}'
 ```
 
@@ -22,7 +23,18 @@ curl -i -X PATCH localhost:8080/books/1 -H 'Content-Type: application/json' -d '
 | [Echo](echo/api.go) | `c.Request().Context()` | `c.Param("id")` | `c.Bind` | `e.HTTPErrorHandler` |
 | [Fiber](fiber/api.go) | `c.Context()` | `c.Params("id")` | `c.Bind().JSON` | `fiber.Config.ErrorHandler` |
 
-A handler that only reads uses the shared `db`. A handler that changes a row starts with `ant.Session(db)`, so the changes it tracks belong to that request alone.
+## PUT and PATCH
+
+A `PUT` sends the whole book, so its handler writes the whole row and needs no session and no read:
+
+```go
+book := in.Book(id) // every field, with the ID from the path
+err := db.Books.Update(ctx, book)
+```
+
+`Update` writes zeros too, so a field the client left out is cleared. A book that isn't there is `ant.ErrNotFound`, which [shop.Status](shop/shop.go) turns into a 404.
+
+A `PATCH` sends some fields. Its handler starts with `ant.Session(db)`, so the changes it tracks belong to that request alone, loads the book, applies what was sent, and `SaveChanges` writes only the columns that changed.
 
 ## When the client leaves
 

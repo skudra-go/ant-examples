@@ -92,6 +92,12 @@ func wrap(ctx context.Context, pool *sql.DB) (*AppDB, error) {
 	return db, nil
 }
 
+// putUser is the whole user, as a PUT sends it.
+type putUser struct {
+	Name string `json:"name"`
+	Age  int    `json:"age"`
+}
+
 type server struct {
 	db *AppDB
 }
@@ -101,6 +107,7 @@ func newHandler(db *AppDB) http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /users/{id}/posts", s.listPosts)
+	mux.HandleFunc("PUT /users/{id}", s.putUser)
 	mux.HandleFunc("PATCH /users/{id}", s.patchUser)
 
 	return mux
@@ -153,6 +160,39 @@ func (s *server) listPosts(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, out)
+}
+
+func (s *server) putUser(w http.ResponseWriter, r *http.Request) {
+	id, ok := userID(w, r)
+	if !ok {
+		return
+	}
+
+	var in putUser
+
+	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid JSON")
+
+		return
+	}
+
+	user := &User{Base: ant.Base{ID: id}, Name: in.Name, Age: in.Age}
+
+	// Update writes the whole row, needs no session, and never inserts.
+	err := s.db.Users.Update(r.Context(), user)
+	if errors.Is(err, ant.ErrNotFound) {
+		writeError(w, http.StatusNotFound, "user not found")
+
+		return
+	}
+
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "database error")
+
+		return
+	}
+
+	writeJSON(w, http.StatusOK, userJSON{ID: user.ID, Name: user.Name, Age: user.Age})
 }
 
 func (s *server) patchUser(w http.ResponseWriter, r *http.Request) {

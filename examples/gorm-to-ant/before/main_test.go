@@ -138,6 +138,42 @@ func TestUnknownUserIs404(t *testing.T) {
 	}
 }
 
+// This test pins what Save does with an entity built from a request: it clears
+// CreatedAt, and an ID that no row has becomes a new user.
+func TestPutReplacesTheUser(t *testing.T) {
+	h, db := newTestServer(t)
+	ada := seedUser(t, db, "Ada", 30, 0)
+
+	rec := do(h, "PUT", fmt.Sprintf("/users/%d", ada.ID), `{"name":"Grace"}`)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status %d: %s", rec.Code, rec.Body)
+	}
+
+	var stored User
+
+	if err := db.First(&stored, ada.ID).Error; err != nil {
+		t.Fatal(err)
+	}
+
+	if stored.Name != "Grace" || stored.Age != 0 {
+		t.Errorf("stored %q, %d; want Grace, 0", stored.Name, stored.Age)
+	}
+
+	if !stored.CreatedAt.IsZero() {
+		t.Errorf("CreatedAt is %v: GORM was expected to clear it", stored.CreatedAt)
+	}
+
+	if rec := do(h, "PUT", "/users/99", `{"name":"Nobody"}`); rec.Code != http.StatusOK {
+		t.Errorf("an unknown ID: status %d, GORM was expected to insert it", rec.Code)
+	}
+
+	var n int64
+
+	if err := db.Model(&User{}).Count(&n).Error; err != nil || n != 2 {
+		t.Errorf("%d users, %v; want 2", n, err)
+	}
+}
+
 func TestPatchChangesName(t *testing.T) {
 	h, db := newTestServer(t)
 	ada := seedUser(t, db, "Ada", 30, 0)

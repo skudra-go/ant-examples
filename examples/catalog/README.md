@@ -34,6 +34,8 @@ DATABASE=mysql DSN='root:catalog@tcp(127.0.0.1:15451)/catalog?parseTime=true' go
 
 **Which constraint broke.** `ant.ConstraintName` tells a taken SKU from any other violation. SQLite doesn't name it, so `skuTaken` asks for the columns there.
 
+**A whole product, written over the old one.** `Replace` hands an edited product to `db.Products.Update`, which writes every column to the row with its ID, on every database. No session, and no read first.
+
 **A bulk import that checks its rows.** `InsertMany` runs the model's rules on every row before it sends anything, so a product with no name refuses the import, and nothing is stored.
 
 **Tests that fail on N+1 queries.** [The tests](catalog/catalog_test.go) run on `anttest.Isolate`, which rolls each one back, and fails it if the same read runs more than 10 times. Replace `Include(&Products.Reviews)` with a query per product, and `TestSearchLoadsReviews` fails.

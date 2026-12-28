@@ -84,27 +84,32 @@ func userOrder(sort string) (ant.Sort, error) {
 	return field.Asc(), nil
 }
 
-// newUser is what a client may set on a new user. The key and the timestamps
-// come from the server.
-type newUser struct {
+// userInput is what a client sets on a user, new or replaced. The key and the
+// timestamps come from the server.
+type userInput struct {
 	Name  string `json:"name"`
 	Email string `json:"email"`
+}
+
+// user returns the row the client described.
+func (in userInput) user() *models.User {
+	return &models.User{
+		Name:  strings.TrimSpace(in.Name),
+		Email: strings.ToLower(strings.TrimSpace(in.Email)),
+	}
 }
 
 // createUser answers POST /users. A rule that fails is a 422 naming the field,
 // and an email already taken is the unique index's violation, a 409.
 func createUser(w http.ResponseWriter, r *http.Request) {
-	var in newUser
+	var in userInput
 	if err := decode(w, r, &in); err != nil {
 		writeError(w, r, err)
 
 		return
 	}
 
-	user := &models.User{
-		Name:  strings.TrimSpace(in.Name),
-		Email: strings.ToLower(strings.TrimSpace(in.Email)),
-	}
+	user := in.user()
 
 	if err := Session(r.Context()).Users.Insert(r.Context(), user); err != nil {
 		writeError(w, r, err)
@@ -113,6 +118,37 @@ func createUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusCreated, user)
+}
+
+// replaceUser answers PUT /users/{id} with the user as it is now stored. The body
+// is the whole user, so there is nothing to load first: Update writes every
+// column to the row with this key, an empty one too. created_at keeps its value,
+// and a key no row has is ant.ErrNotFound, a 404.
+func replaceUser(w http.ResponseWriter, r *http.Request) {
+	id, err := pathID(r, "id")
+	if err != nil {
+		writeError(w, r, err)
+
+		return
+	}
+
+	var in userInput
+	if err := decode(w, r, &in); err != nil {
+		writeError(w, r, err)
+
+		return
+	}
+
+	user := in.user()
+	user.ID = id
+
+	if err := Session(r.Context()).Users.Update(r.Context(), user); err != nil {
+		writeError(w, r, err)
+
+		return
+	}
+
+	writeJSON(w, http.StatusOK, user)
 }
 
 // getUser answers GET /users/{id} with the user and their posts, in two

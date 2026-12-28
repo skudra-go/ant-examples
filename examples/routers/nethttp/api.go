@@ -19,6 +19,7 @@ func New(db *shop.DB) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /books/{id}", a.get)
 	mux.HandleFunc("POST /books", a.create)
+	mux.HandleFunc("PUT /books/{id}", a.replace)
 	mux.HandleFunc("PATCH /books/{id}", a.update)
 
 	return mux
@@ -62,6 +63,37 @@ func (a api) create(w http.ResponseWriter, r *http.Request) {
 	reply(w, http.StatusCreated, book)
 }
 
+// replace writes the whole book. Update finds the row by the book's ID, writes every
+// column, and returns ant.ErrNotFound if there is no such row, so nothing is read first.
+func (a api) replace(w http.ResponseWriter, r *http.Request) {
+	id, err := shop.ID(r.PathValue("id"))
+	if err != nil {
+		fail(w, err)
+
+		return
+	}
+
+	var in shop.NewBook
+	if json.NewDecoder(r.Body).Decode(&in) != nil {
+		fail(w, shop.ErrBadRequest)
+
+		return
+	}
+
+	book := in.Book(id)
+
+	err = a.db.Books.Update(r.Context(), book)
+	if err != nil {
+		fail(w, err)
+
+		return
+	}
+
+	reply(w, http.StatusOK, book)
+}
+
+// update changes the fields that were sent. The session tracks the book it loads, so
+// SaveChanges writes only the columns that changed.
 func (a api) update(w http.ResponseWriter, r *http.Request) {
 	id, err := shop.ID(r.PathValue("id"))
 	if err != nil {

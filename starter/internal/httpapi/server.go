@@ -32,6 +32,7 @@ func New(db *models.AppDB) http.Handler {
 	api.HandleFunc("GET /users", listUsers)
 	api.HandleFunc("POST /users", createUser)
 	api.HandleFunc("GET /users/{id}", getUser)
+	api.HandleFunc("PUT /users/{id}", replaceUser)
 	api.HandleFunc("POST /users/{id}/posts", createPost)
 	api.HandleFunc("PATCH /posts/{id}", updatePost)
 

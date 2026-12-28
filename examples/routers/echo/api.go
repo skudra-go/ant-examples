@@ -22,6 +22,7 @@ func New(db *shop.DB) http.Handler {
 	e.HTTPErrorHandler = fail
 	e.GET("/books/:id", a.get)
 	e.POST("/books", a.create)
+	e.PUT("/books/:id", a.replace)
 	e.PATCH("/books/:id", a.update)
 
 	return e
@@ -59,6 +60,33 @@ func (a api) create(c *echo.Context) error {
 	return c.JSON(http.StatusCreated, book)
 }
 
+// replace writes the whole book. Update finds the row by the book's ID, writes every
+// column, and returns ant.ErrNotFound if there is no such row, so nothing is read first.
+func (a api) replace(c *echo.Context) error {
+	id, err := shop.ID(c.Param("id"))
+	if err != nil {
+		return err
+	}
+
+	var in shop.NewBook
+
+	err = c.Bind(&in)
+	if err != nil {
+		return err
+	}
+
+	book := in.Book(id)
+
+	err = a.db.Books.Update(c.Request().Context(), book)
+	if err != nil {
+		return err
+	}
+
+	return c.JSON(http.StatusOK, book)
+}
+
+// update changes the fields that were sent. The session tracks the book it loads, so
+// SaveChanges writes only the columns that changed.
 func (a api) update(c *echo.Context) error {
 	ctx := c.Request().Context()
 

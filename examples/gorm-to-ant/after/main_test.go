@@ -133,6 +133,36 @@ func TestUnknownUserIs404(t *testing.T) {
 	}
 }
 
+// The same requests as before/'s test. Update writes the row, zeros included, keeps
+// CreatedAt, and refuses an ID that no row has.
+func TestPutReplacesTheUser(t *testing.T) {
+	db := newTestDB(t)
+	h := newHandler(db)
+	ada := seedUser(t, db, "Ada", 30, 0)
+
+	rec := do(h, "PUT", fmt.Sprintf("/users/%d", ada.ID), `{"name":"Grace"}`)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status %d: %s", rec.Code, rec.Body)
+	}
+
+	stored, err := db.Users.Find(t.Context(), ada.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if stored.Name != "Grace" || stored.Age != 0 || !stored.CreatedAt.Equal(ada.CreatedAt) {
+		t.Errorf("stored %+v; want Grace, 0, created %v", stored, ada.CreatedAt)
+	}
+
+	if rec := do(h, "PUT", "/users/99", `{"name":"Nobody"}`); rec.Code != http.StatusNotFound {
+		t.Errorf("an unknown ID: status %d, want 404", rec.Code)
+	}
+
+	if n, err := db.Users.Count(t.Context()); err != nil || n != 1 {
+		t.Errorf("%d users, %v; want 1", n, err)
+	}
+}
+
 func TestPatchChangesName(t *testing.T) {
 	db := newTestDB(t)
 	h := newHandler(db)

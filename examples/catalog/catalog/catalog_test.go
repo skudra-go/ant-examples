@@ -143,6 +143,49 @@ func TestTakenSKU(t *testing.T) {
 	}
 }
 
+func TestReplace(t *testing.T) {
+	db := open(t)
+	ctx := t.Context()
+
+	tent := product("T-1", "Tent", "LV", 1200, "outdoor")
+	tent.Reviews = []catalog.Review{{Stars: 5, Text: "Dry all week."}}
+
+	if err := catalog.Add(ctx, db, tent); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := catalog.Add(ctx, db, product("M-1", "Mug", "EE", 300)); err != nil {
+		t.Fatal(err)
+	}
+
+	// What a form sends: every field but the reviews, which it does not show.
+	edited := product("T-1", "Tent for two", "EE", 0)
+	edited.ID = tent.ID
+
+	if err := catalog.Replace(ctx, db, edited); err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := db.Products.Include(&catalog.Products.Reviews).Find(ctx, tent.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got.Name != "Tent for two" || got.Specs.V.Maker.Country != "EE" || got.Specs.V.Grams != 0 {
+		t.Errorf("stored %+v", got)
+	}
+
+	if len(got.Reviews) != 1 {
+		t.Errorf("%d reviews, want the 1 there was", len(got.Reviews))
+	}
+
+	edited.SKU = "M-1"
+
+	if err := catalog.Replace(ctx, db, edited); !errors.Is(err, catalog.ErrSKUTaken) {
+		t.Errorf("got %v, want ErrSKUTaken", err)
+	}
+}
+
 func TestImportChecksEveryRow(t *testing.T) {
 	db := open(t)
 	ctx := t.Context()
