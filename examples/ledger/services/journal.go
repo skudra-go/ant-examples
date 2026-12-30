@@ -49,6 +49,9 @@ func Transfer(from, to string, amount models.Money, memo, key string) EntryInput
 // end, so a balance read here is still true when it is written. If two requests do
 // collide, the attempt runs again, which is safe because nothing outside the database
 // has happened yet.
+//
+// AllOrNothing leaves out the savepoint SaveChanges would take, two round trips: post
+// returns the first error it gets, so there is nothing to go back to.
 func (s *Journal) Post(ctx context.Context, input EntryInput) (*models.Entry, error) {
 	session := ant.Session(s.db)
 
@@ -64,6 +67,7 @@ func (s *Journal) Post(ctx context.Context, input EntryInput) (*models.Entry, er
 			return err
 		},
 		ant.Attempts(5),
+		ant.AllOrNothing(),
 	)
 
 	return entry, describe(err)
@@ -286,6 +290,7 @@ func (s *Journal) Reverse(ctx context.Context, number int64, memo string) (*mode
 			return err
 		},
 		ant.Attempts(5),
+		ant.AllOrNothing(),
 	)
 	if err != nil {
 		return nil, describe(err)

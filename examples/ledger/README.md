@@ -103,6 +103,8 @@ That one line brings a column, a global filter, and the tenant on insert, so a q
 
 **`Tx` runs its function again on a retry**, so it must not do anything outside the database. That is one more reason the outbox exists.
 
+**`ant.AllOrNothing()` suits a function that returns its first error.** A save inside a `Tx` takes a savepoint, so the function could catch the error and go on. Posting an entry never does, and leaving the savepoint out saves two round trips while the accounts are locked.
+
 ## Layout
 
 The same as the [blog](../blog/README.md#layout), with `cmd/worker` beside `cmd/server`. Rules the database enforces live in `migrations/code`, where they rerun when edited.

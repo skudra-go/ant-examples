@@ -1,6 +1,6 @@
 # Laravel Go with ant
 
-A small Laravel Go app (go.laravel.com v0.4.0, made with `laravel new --go`) that serves the same posts API twice: once with Laravel's own `model` package and once with [ant](https://github.com/skudra-go/ant) v0.13.0, a typed ORM for Go. Both sides share one database, one set of model structs, Laravel's validation and Laravel's paginator, and they answer with the same JSON.
+A small Laravel Go app (go.laravel.com v0.4.0, made with `laravel new --go`) that serves the same posts API twice: once with Laravel's own `model` package and once with [ant](https://github.com/skudra-go/ant) v0.18.0, a typed ORM for Go. Both sides share one database, one set of model structs, Laravel's validation and Laravel's paginator, and they answer with the same JSON.
 
 This is a proof of concept written for the Laravel Go team. [Laravel Go ORM](https://antorm.dev/blog/laravel-go-orm) tells the story behind it, with both versions side by side.
 
@@ -107,7 +107,7 @@ Changing only the title, recorded by `TestPartialUpdateSQL`:
 
 ### Eager loading
 
-`TestEagerLoadingQueryCount` lists one page of posts with their authors and comments. Each side sends 4 queries: a count, the page, the users with `IN`, and the comments with `IN`. Laravel inlines `limit 15` and selects `posts.*`. ant binds the limit and offset as parameters and lists each column.
+`TestEagerLoadingQueryCount` lists one page of posts with their authors and comments. `model` sends 4 queries: a count, the page, the users and the comments. ant sends 3, because a page that isn't full is the last one and gives the total without a count. On a full page it counts too. Laravel inlines `limit 15` and selects `posts.*`. ant binds the limit and offset as parameters and lists each column.
 
 ### Migrations
 
