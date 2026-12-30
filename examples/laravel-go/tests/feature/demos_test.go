@@ -196,10 +196,12 @@ func TestEagerLoadingQueryCount(t *testing.T) {
 		t.Logf("ant   %d: %s", i+1, s)
 	}
 
-	// A count, the page, the authors and the comments, however many posts.
-	if len(withModel) != 4 || len(withAnt) != 4 {
+	// The page, the authors and the comments, however many posts. model counts the
+	// posts too. ant counts only when the page is full: this one isn't, so it is the
+	// last, and its rows give the total.
+	if len(withModel) != 4 || len(withAnt) != 3 {
 		t.Errorf(
-			"want 4 queries a side, got %d with model and %d with ant",
+			"want 4 queries with model and 3 with ant, got %d and %d",
 			len(withModel),
 			len(withAnt),
 		)
