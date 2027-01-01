@@ -5,7 +5,7 @@ go 1.27
 require (
 	github.com/golang-jwt/jwt/v5 v5.2.2
 	github.com/jackc/pgx/v5 v5.14.1
-	github.com/skudra-go/ant v0.18.3
+	github.com/skudra-go/ant v0.19.0
 	golang.org/x/crypto v0.56.0
 )
 
