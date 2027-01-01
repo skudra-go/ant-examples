@@ -6,7 +6,7 @@ The models were written by hand from the schema, the way the [adoption guide](ht
 
 ## Run it
 
-You need PostgreSQL 12 or later. The scripts assume the `ant-postgres-1` container from the ant repository (`make db-up` there), and take `PSQL` and `DB` to use another server.
+You need PostgreSQL 15 or later. The scripts assume the `ant-postgres-1` container from the ant repository (`make db-up` there), and take `PSQL` and `DB` to use another server.
 
 ```sh
 make db      # creates dx_pagila from the upstream schema and data
