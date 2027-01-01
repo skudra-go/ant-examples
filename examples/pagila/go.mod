@@ -5,7 +5,7 @@ go 1.27
 require (
 	github.com/jackc/pgx/v5 v5.14.1
 	github.com/shopspring/decimal v1.6.0
-	github.com/skudra-go/ant v0.18.3
+	github.com/skudra-go/ant v0.19.0
 )
 
 require (
