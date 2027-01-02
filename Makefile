@@ -15,11 +15,13 @@ lint:
 	go run -C ../ant/tools/antfmt . -l $(CURDIR)
 	@for example in $(EXAMPLES); do (cd $$example && go vet ./... && golangci-lint run ./...) || exit 1; done
 
-# bump moves every example to one ant version: make bump VERSION=v0.19.1.
+# bump moves every example to one ant version: make bump VERSION=v0.20.0.
 bump:
-	@test -n "$(VERSION)" || { echo "say which: make bump VERSION=v0.19.1"; exit 1; }
+	@test -n "$(VERSION)" || { echo "say which: make bump VERSION=v0.20.0"; exit 1; }
 	@for example in $(EXAMPLES); do \
 		grep -q skudra-go/ant' ' $$example/go.mod || continue; \
 		echo $$example; \
-		(cd $$example && go get github.com/skudra-go/ant@$(VERSION) && go mod tidy && go vet ./...) || exit 1; \
+		modules=github.com/skudra-go/ant@$(VERSION); \
+		if grep -q ant/contrib/otel $$example/go.mod; then modules="$$modules github.com/skudra-go/ant/contrib/otel@latest"; fi; \
+		(cd $$example && go get $$modules && go mod tidy && go vet ./...) || exit 1; \
 	done
