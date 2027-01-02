@@ -7,7 +7,7 @@ require (
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/gofiber/fiber/v3 v3.8.0
 	github.com/labstack/echo/v5 v5.5.0
-	github.com/skudra-go/ant v0.19.1
+	github.com/skudra-go/ant v0.20.0
 	modernc.org/sqlite v1.64.0
 )
 

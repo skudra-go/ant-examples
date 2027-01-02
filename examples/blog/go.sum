@@ -30,8 +30,8 @@ github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec h1:W09IVJc94
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec/go.mod h1:qqbHyh8v60DhA7CoWK5oRCqLrMHRGoxYCSS9EjAz6Eo=
 github.com/shopspring/decimal v1.6.0 h1:DcTwjCj4tJPLuGZYsR9W0hyX9pQwMIkdo26Ig1T9xX4=
 github.com/shopspring/decimal v1.6.0/go.mod h1:gawqmDU56v4yIKSwfBSFip1HdCCXN8/+DMd9qYNcwME=
-github.com/skudra-go/ant v0.19.1 h1:OtzmVwvaXYoeHgprO974F2r/nY+WZafdfFg9yQK2Wf4=
-github.com/skudra-go/ant v0.19.1/go.mod h1:0B0IYb7ZIJ/E645UWqZ1MKUdAMPBc+odtpoYhZGkqkE=
+github.com/skudra-go/ant v0.20.0 h1:dDpAChpVahJpNPEFfB0j3uXC3AJ7F4p2+IYRe1auVfs=
+github.com/skudra-go/ant v0.20.0/go.mod h1:0B0IYb7ZIJ/E645UWqZ1MKUdAMPBc+odtpoYhZGkqkE=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 go.yaml.in/yaml/v3 v3.0.5 h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=

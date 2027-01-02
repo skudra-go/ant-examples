@@ -5,8 +5,8 @@ go 1.27
 require (
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/jackc/pgx/v5 v5.14.1
-	github.com/skudra-go/ant v0.19.1
-	github.com/skudra-go/ant/contrib/otel v0.11.1
+	github.com/skudra-go/ant v0.20.0
+	github.com/skudra-go/ant/contrib/otel v0.20.0
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.73.0
 	go.opentelemetry.io/otel v1.48.0
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp v1.48.0
